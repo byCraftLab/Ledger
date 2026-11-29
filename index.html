@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -734,6 +733,7 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
     <div><label class="label-muted" for="nameInput">Your name</label>
       <div class="inline"><input type="text" id="nameInput" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Your name" /><button type="button" class="btn btn-ghost" id="saveNameBtn">Save</button></div></div>
     <div class="group-label">Money</div>
+    <div><label class="label-muted" for="currencySelect">Currency</label><select id="currencySelect"></select><div class="note">Changing currency only changes the symbol. Existing amounts are not converted.</div></div>
     <div><label class="label-muted" for="initialFundInput">Initial Fund (Starting Cash in RM)</label>
       <div class="inline"><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="initialFundInput" data-label="Initial Fund (RM)" data-min="0" placeholder="0.00" /><button type="button" class="btn btn-glow" id="saveInitialFundBtn">Save</button></div></div>
     <div><label class="label-muted" for="budgetInput">Monthly Budget (RM, 0 = off)</label>
@@ -953,8 +953,26 @@ const ZH = {
   "Lunch": "午餐", "Coffee": "咖啡", "Parking": "停车费", "Toll": "过路费", "Petrol": "油费",
   "Base Salary": "基本薪水", "Petrol & Parking": "油费和停车费", "Condo Maintenance Fee": "公寓管理费", "Birthday Gift": "生日礼物", "Device Installment": "设备分期", "Shortcut Entry": "快捷指令记录"
 };
+const CURRENCY_LIST = [
+  ["MYR","RM",2,"Malaysian Ringgit","马来西亚令吉"],["SGD","S$",2,"Singapore Dollar","新加坡元"],["USD","US$",2,"US Dollar","美元"],
+  ["GBP","£",2,"British Pound","英镑"],["EUR","€",2,"Euro","欧元"],["JPY","¥",0,"Japanese Yen","日元"],["KRW","₩",0,"South Korean Won","韩元"],
+  ["CNY","CN¥",2,"Chinese Yuan","人民币"],["HKD","HK$",2,"Hong Kong Dollar","港元"],["TWD","NT$",2,"New Taiwan Dollar","新台币"],
+  ["THB","฿",2,"Thai Baht","泰铢"],["IDR","Rp",0,"Indonesian Rupiah","印尼盾"],["VND","₫",0,"Vietnamese Dong","越南盾"],
+  ["PHP","₱",2,"Philippine Peso","菲律宾比索"],["INR","₹",2,"Indian Rupee","印度卢比"],["AUD","A$",2,"Australian Dollar","澳元"],
+  ["NZD","NZ$",2,"New Zealand Dollar","新西兰元"],["CAD","C$",2,"Canadian Dollar","加元"],["CHF","CHF",2,"Swiss Franc","瑞士法郎"],
+  ["AED","AED",2,"UAE Dirham","阿联酋迪拉姆"],["SAR","SAR",2,"Saudi Riyal","沙特里亚尔"]
+];
+const CURRENCIES = {};
+CURRENCY_LIST.forEach(([code, sym, dec, en, zh]) => { CURRENCIES[code] = { code, sym, dec, en, zh }; });
+let CUR = CURRENCIES.MYR;
+try { CUR = CURRENCIES[localStorage.getItem("ledger_currency")] || CUR; } catch {}
+const subCur = (s) => CUR.code === "MYR" ? s : String(s).replace(/\bRM\b/g, CUR.code);
+Object.assign(ZH, {
+  "Currency": "货币",
+  "Changing currency only changes the symbol. Existing amounts are not converted.": "更改货币只会改变符号，不会换算已有金额。"
+});
 const t = (s, v) => {
-  let out = lang === "zh" && Object.prototype.hasOwnProperty.call(ZH, s) ? ZH[s] : s;
+  let out = subCur(lang === "zh" && Object.prototype.hasOwnProperty.call(ZH, s) ? ZH[s] : s);
   if (v) out = out.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
   return out;
 };
@@ -977,7 +995,7 @@ const staticText = [], staticAttr = [];
   });
 })();
 function applyStaticText() {
-  staticText.forEach(({ n, key, raw }) => { n.nodeValue = lang === "zh" ? raw.replace(raw.trim(), () => ZH[key]) : raw; });
+  staticText.forEach(({ n, key, raw }) => { n.nodeValue = subCur(lang === "zh" ? raw.replace(raw.trim(), () => ZH[key]) : raw); });
   staticAttr.forEach(({ el, a, key }) => el.setAttribute(a, t(key)));
   document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
   document.title = t("Ledger · RM");
@@ -1117,7 +1135,7 @@ const pad = (n) => String(n).padStart(2, "0");
 function todayISO() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; } // local date (not UTC)
 function currentYM() { return todayISO().slice(0, 7); }
 function prevYM(ym) { const [y, m] = ym.split("-").map(Number); const d = new Date(y, m - 2, 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; }
-function formatRM(num) { const n = Number.isFinite(num) && Math.abs(num) >= 0.005 ? num : 0; return `RM ${n.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
+function formatRM(num) { let n = Number.isFinite(num) ? num : 0; const d = CUR.dec; if (Math.abs(n) < (d ? 0.005 : 0.5)) n = 0; return `${CUR.sym} ${n.toLocaleString("en-MY", { minimumFractionDigits: d, maximumFractionDigits: d })}`; }
 function escapeHtml(str) { return String(str ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
 const uid = (p) => p + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
 
@@ -1482,7 +1500,7 @@ function revertSource(tx) {
 function buildCsv(txs) {
   const esc = (v) => `"${String(v ?? "").replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""')}"`;
   const rows = txs.map(t => [t.id, t.type, Number(t.amount || 0).toFixed(2), t.category, t.date, t.work ? "yes" : "no", t.note].map(esc).join(","));
-  return ["id,type,amount_rm,category,date,work_purpose,note", ...rows].join("\n");
+  return ["id,type,amount,category,date,work_purpose,note", ...rows].join("\n");
 }
 
 /* ---------- Commitments (recurring rules are treated as monthly) ---------- */
@@ -2237,7 +2255,7 @@ function pieColor(cat, i, n) {    // biggest slice = theme accent, the rest = so
   return `hsl(${Math.round((accentHue() + i * Math.min(70, 330 / n)) % 360)} 58% 66%)`;
 }
 let _pieCtx;
-const compactRM = (v) => { const a = Math.abs(v); return a >= 1e9 ? `RM ${(v / 1e9).toFixed(2)}B` : a >= 1e6 ? `RM ${(v / 1e6).toFixed(2)}M` : a >= 1e5 ? `RM ${(v / 1e3).toFixed(1)}k` : a >= 1e4 ? `RM ${(v / 1e3).toFixed(2)}k` : formatRM(v); };
+const compactRM = (v) => { const a = Math.abs(v); return a >= 1e9 ? `${CUR.sym} ${(v / 1e9).toFixed(2)}B` : a >= 1e6 ? `${CUR.sym} ${(v / 1e6).toFixed(2)}M` : a >= 1e5 ? `${CUR.sym} ${(v / 1e3).toFixed(1)}k` : a >= 1e4 ? `${CUR.sym} ${(v / 1e3).toFixed(2)}k` : formatRM(v); };
 function fitCenter(el, to) {      // pick a font size (and full / compact text) so the amount always sits inside the hole
   _pieCtx = _pieCtx || document.createElement("canvas").getContext("2d");
   const wrap = el.closest(".pie-wrap"), W = (wrap && wrap.clientWidth) || 148, maxW = W * 0.52, base = 16;   // hole minus stroke, with margin
@@ -2832,7 +2850,7 @@ $("resetDemoBtn").addEventListener("click", () => {
 $("cfCancel").addEventListener("click", closeConfirm);
 $("cfOk").addEventListener("click", () => { const cb = confirmCb; closeConfirm(); if (cb) cb(); });
 document.querySelectorAll(".modal-backdrop:not(#welcomeModal)").forEach(el => el.addEventListener("click", (e) => { if (e.target === el) { el.classList.remove("open"); if (el.id === "confirmModal") confirmCb = null; } }));
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("celebrate").classList.remove("open"); if ($("slip").classList.contains("open")) dismissSlip(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { $("celebrate").classList.remove("open"); if ($("slip").classList.contains("open")) dismissSlip(); } });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".modal-backdrop.open:not(#welcomeModal)").forEach(m => m.classList.remove("open")); });
 
 $("ledgerSearch").addEventListener("input", (e) => { ledgerQuery = e.target.value; renderLedger(); });
@@ -2890,6 +2908,77 @@ function checkDayRollover() {
 }
 document.addEventListener("visibilitychange", checkDayRollover);
 window.addEventListener("focus", checkDayRollover);
+
+/* ---------- Currency ---------- */
+function populateCurrencySelects() {
+  const el = $("currencySelect");
+  el.innerHTML = CURRENCY_LIST.map(([code, , , en, zh]) => `<option value="${code}">${code} · ${lang === "zh" ? zh : en}</option>`).join("");
+  el.value = CUR.code;
+}
+function setCurrency(code) {
+  if (!CURRENCIES[code]) return;
+  CUR = CURRENCIES[code]; writeKey("ledger_currency", code);
+  populateCurrencySelects(); applyStaticText(); pieSig = ""; renderAll(); buzz(8);
+}
+$("currencySelect").addEventListener("change", (e) => setCurrency(e.target.value));
+
+/* ---------- First-use guide (skippable) ---------- */
+const TOUR_KEY = "ledger_tour_done";
+const TOUR = [
+  { cur: 1, ic: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.500.8-2.500 2s1 1.700 2.500 2 2.500.8 2.500 2-1 2-2.500 2c-1 0-2-.5-2.500-1.500M12 6.500V8m0 8v1.500"/>',
+    h: ["Pick your currency", "选择你的货币"], p: ["Choose the currency you spend in. You can change it later in Settings.", "选择你日常使用的货币，之后可在设置中更改。"] },
+  { ic: '<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
+    h: ["Overview", "总览"], p: ["See your month at a glance: spending, budget, cash, and what you still need to pay.\nUse the month picker at the top to look back.", "一眼看清本月的支出、预算、现金和待付款项。\n用右上角的月份选择器查看以前的月份。"] },
+  { ic: '<circle cx="12" cy="12" r="9"/><path d="M12 8V16M8 12H16"/>',
+    h: ["Log an entry", "记一笔"], p: ["Tap the + button to record an expense or income.\nTap the amount to use the built-in calculator, and save Quick fill presets for things you log often.", "点 + 按钮记录支出或收入。\n点金额即可使用内置计算机，常记的项目可以存为“快速填写”。"] },
+  { ic: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
+    h: ["Saving goals & To pay", "储蓄目标与待付款"], p: ["Set a target and a date for a goal and see how much to put aside. Goal money is kept out of Total Cash.\nAdd upcoming bills under To pay, then tap the circle when paid.", "为目标设定金额和日期，看看要存多少，存入的钱不会算在现金总额里。\n把即将到期的账单加入“待付款”，付完点圆圈即可。"] },
+  { ic: '<path d="M6 4h12v16l-3-2-3 2-3-2-3 2V4z"/><path d="M9 8h6M9 12h6"/>',
+    h: ["Ledger", "账本"], p: ["Search and filter every entry, see spending by category, and export Work Only entries as a claim CSV.", "搜索、筛选所有记录，查看分类支出，并把“仅公事”记录导出为报销 CSV。"] },
+  { ic: '<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    h: ["Terms", "分期"], p: ["Track instalments and subscriptions. Tap the circle once a month to log a term.", "记录分期付款和订阅。每月点一次圆圈即可记录一期。"] },
+  { ic: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100"/>',
+    h: ["Settings & backup", "设置与备份"], p: ["Set a monthly budget, change theme or language, and export a JSON backup now and then.\nYour data is stored only on this device.", "可设置每月预算、切换主题和语言，并定期导出 JSON 备份。\n你的数据只保存在这台设备上。"] }
+];
+(function () {
+  const st = document.createElement("style");
+  st.textContent = "#tourModal{z-index:75;align-items:center;padding:20px}#tourModal .sheet{max-width:360px;border-radius:28px;padding:22px 20px 16px;text-align:center}#tourModal .sheet::before{display:none}.tour-ico{width:60px;height:60px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent-line)}.tour-ico svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#tourModal h2{margin:0 0 8px;font-size:22px}#tourModal p{margin:0 0 16px;color:var(--text-muted);font-size:14.5px;line-height:1.5;white-space:pre-line}.tour-dots{display:flex;justify-content:center;gap:6px;margin:0 0 16px}.tour-dots i{width:6px;height:6px;border-radius:50%;background:var(--sec-3);transition:width .2s}.tour-dots i.on{background:var(--accent);width:18px}";
+  document.head.appendChild(st);
+})();
+let tourI = 0;
+function tourEl() {
+  let m = $("tourModal");
+  if (!m) { m = document.createElement("div"); m.className = "modal-backdrop"; m.id = "tourModal"; document.body.appendChild(m); }
+  return m;
+}
+function renderTour() {
+  const m = tourEl(), s = TOUR[tourI], z = lang === "zh", last = tourI === TOUR.length - 1;
+  m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="tour-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${s.ic}</svg></div><h2>${s.h[+z]}</h2><p>${s.p[+z]}</p>${s.cur ? '<select id="tourCur" style="margin:-6px 0 16px"></select>' : ""}<div class="tour-dots">${TOUR.map((_, i) => `<i class="${i === tourI ? "on" : ""}"></i>`).join("")}</div><div class="row-2"><button type="button" class="btn btn-ghost" id="tourBack"${tourI ? "" : ' style="visibility:hidden"'}>${z ? "上一步" : "Back"}</button><button type="button" class="btn btn-glow" id="tourNext">${last ? (z ? "开始使用" : "Get started") : (z ? "下一步" : "Next")}</button></div>${last ? "" : `<button type="button" class="btn btn-text btn-block" id="tourSkip">${z ? "跳过引导" : "Skip guide"}</button>`}</div>`;
+  if (s.cur) {
+    const c = $("tourCur");
+    c.innerHTML = CURRENCY_LIST.map(([code, , , en, zh]) => `<option value="${code}">${code} · ${z ? zh : en}</option>`).join("");
+    c.value = CUR.code; c.addEventListener("change", (e) => setCurrency(e.target.value));
+  }
+  $("tourNext").onclick = () => { buzz(6); if (last) closeTour(); else { tourI++; renderTour(); } };
+  $("tourBack").onclick = () => { tourI--; renderTour(); };
+  const sk = $("tourSkip"); if (sk) sk.onclick = closeTour;
+}
+function openTour(i) { writeKey(TOUR_KEY, "1"); tourI = i || 0; renderTour(); tourEl().classList.add("open"); }
+function closeTour() { tourEl().classList.remove("open"); }
+$("testGoalSoundBtn").insertAdjacentHTML("afterend", '<button type="button" class="btn btn-ghost btn-sm" id="showTourBtn"></button>');
+const paintTourBtn = () => { $("showTourBtn").textContent = lang === "zh" ? "查看使用引导" : "Show guide"; };
+paintTourBtn();
+$("showTourBtn").addEventListener("click", () => { $("settingsModal").classList.remove("open"); openTour(0); });
+document.querySelectorAll("[data-lang-opt]").forEach(b => b.addEventListener("click", () => setTimeout(() => { populateCurrencySelects(); paintTourBtn(); }, 0)));
+populateCurrencySelects();
+setTimeout(function () {                           // first launch only; waits for the name prompt to close
+  if (readKey(TOUR_KEY)) return;
+  const w = $("welcomeModal");
+  if (w.classList.contains("open")) {
+    const mo = new MutationObserver(() => { if (!w.classList.contains("open")) { mo.disconnect(); setTimeout(() => openTour(0), 500); } });
+    mo.observe(w, { attributes: true, attributeFilter: ["class"] });
+  } else setTimeout(() => openTour(0), 1500);
+}, 0);
 
 /* ---------- Init ---------- */
 $("txDate").value = todayISO();
