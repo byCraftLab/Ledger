@@ -1139,15 +1139,7 @@ function formatRM(num) { let n = Number.isFinite(num) ? num : 0; const d = CUR.d
 function escapeHtml(str) { return String(str ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
 const uid = (p) => p + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
 
-function defaultPresets() {
-  return [
-    { id: "ps1", label: "Lunch", type: "expense", amount: 12, category: "Food & Beverage", note: "Lunch", work: false },
-    { id: "ps2", label: "Coffee", type: "expense", amount: 8, category: "Food & Beverage", note: "Coffee", work: false },
-    { id: "ps3", label: "Parking", type: "expense", amount: 3, category: "Transportation", note: "Parking", work: false },
-    { id: "ps4", label: "Toll", type: "expense", amount: 5, category: "Transportation", note: "Toll", work: false },
-    { id: "ps5", label: "Petrol", type: "expense", amount: 50, category: "Transportation", note: "Petrol", work: false }
-  ];
-}
+function defaultPresets() { return []; }
 
 const cleanName = (v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, 20) : "");
 function validDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || "")); }
@@ -1236,7 +1228,7 @@ let ledgerFilter = "all", ledgerQuery = "", ledgerCat = "", ledgerAll = false, p
 function loadState() {
   let raw = "";
   try {
-    raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("apple_minimal_rm_tracker_v3") || localStorage.getItem("apple_minimal_rm_tracker_v2") || "";
+    raw = localStorage.getItem(STORAGE_KEY) || "";
     if (!raw) { isNewUser = true; return getBlankState(); }
     const n = normalizeState(JSON.parse(raw));
     if (n) return n.data;
@@ -2529,7 +2521,7 @@ function runSelfTest() {
     { month: "2026-05", all: false, filter: "all", cat: "", q: "" });
   check(fl.items.length === 2 && fl.income === 100 && fl.expense === 12, "Ledger month totals");
   check(filterLedger({ transactions: fl.items }, { month: "x", all: true, filter: "all", cat: "", q: "lun" }).items.length === 1, "Ledger search matches note");
-  check(defaultPresets().length > 0, "Default presets exist");
+  check(Array.isArray(defaultPresets()) && defaultPresets().length === 0, "New users start with no presets");
   check(calcEval("2+3×4") === 14 && calcEval("(2+3)×4") === 20 && calcEval("10÷4") === 2.5, "Calculator precedence & brackets");
   check(calcEval("1÷0") === null && calcEval("2+") === null && calcEval("abc") === null, "Calculator rejects invalid formulas");
   const cm = { initialFund: 1000,
@@ -2553,8 +2545,8 @@ function runSelfTest() {
   check(computeFreeCash(fc) === 2500 && computeTotalCash(fc) === 5000, "Saving 2,500 of 5,000 leaves 2,500 Total Cash");
   fc.goals[0].history.push({ amount: -1000 });
   check(computeFreeCash(fc) === 3500 && computeAvailable(fc, "2026-05").available === 3500, "Take out returns cash; no double deduction");
-  const nb = normalizeState({ transactions: [], name: "  Mei  ", goals: [gl, { name: "bad" }] });
-  check(nb.data.name === "Mei" && nb.data.goals.length === 1 && normalizeState({ transactions: [] }).data.goals.length === 0, "Name & goals survive backup; old backups still work");
+  const nb = normalizeState({ transactions: [], name: "  Test  ", goals: [gl, { name: "bad" }] });
+  check(nb.data.name === "Test" && nb.data.goals.length === 1 && normalizeState({ transactions: [] }).data.goals.length === 0, "Name & goals survive backup; old backups still work");
   check(Object.keys(THEMES).length === 3 && Object.values(THEMES).every(x => /^#[0-9A-Fa-f]{6}$/.test(x.accent) && x.rgb.split(",").length === 3), "Three themes defined with valid colours");
   $("selfTestOutputWrap").classList.remove("hidden");
   $("selfTestOutput").textContent = out.join("\n");
@@ -2880,7 +2872,7 @@ function setLang(next) {
 }
 document.querySelectorAll("[data-lang-opt]").forEach(b => b.addEventListener("click", () => { if (b.dataset.langOpt !== lang) { setLang(b.dataset.langOpt); buzz(8); } }));
 
-// BUG: an app left open overnight kept yesterday as "today" for new entries
+// keep "today" correct when the app stays open past midnight
 let knownDay = todayISO();
 function checkDayRollover() {
   const now = todayISO(); if (now === knownDay || document.hidden) return;
