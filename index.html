@@ -584,7 +584,7 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
     <form id="txForm" class="form-grid">
       <div class="seg" data-seg="txType" role="group" aria-label="Type"><button type="button" data-v="expense" class="active">Expense (-)</button><button type="button" data-v="income">Income (+)</button></div>
       <select id="txType" class="hidden" aria-hidden="true"><option value="expense">Expense (-)</option><option value="income">Income (+)</option></select>
-      <div class="amount-field"><label class="label-muted" for="txAmount">Amount (RM)</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="txAmount" data-label="Amount (RM)" placeholder="0.00" /></div>
+      <div class="amount-field"><label class="label-muted" for="txAmount">Amount (RM)</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="txAmount" data-label="Amount (RM)" placeholder="12.50" /></div>
       <div class="preset-head"><span class="label-muted">Quick fill</span><button type="button" class="btn btn-ghost btn-sm" id="managePresetsBtn">Manage</button></div>
       <div class="preset-list" id="presetList"></div>
       <div class="field-title"><span>Category</span><b id="catName"></b></div>
@@ -668,7 +668,7 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
     <input type="hidden" id="plId" />
     <input type="text" id="plTitle" placeholder="Item (e.g. Dental Checkup, Road Tax)" required />
     <div class="row-2">
-      <input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="plAmount" data-label="Amount (RM)" placeholder="Amount (RM)" />
+      <input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="plAmount" data-label="Amount (RM)" placeholder="183.00" />
       <input type="date" id="plDueDate" required />
     </div>
     <select id="plCategory"></select>
@@ -684,7 +684,7 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
         <input type="hidden" id="recId" />
         <input type="text" id="recTitle" placeholder="Title (e.g. Phone Installment, Gym)" required />
         <div class="form-grid">
-          <input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="recAmount" data-label="Amount (RM)" placeholder="Amount (RM)" />
+          <input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="recAmount" data-label="Amount (RM)" placeholder="150.00" />
           <select id="recCategory"></select>
         </div>
         <div class="row-2">
@@ -703,9 +703,9 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
   <form id="goalForm" class="form-grid">
     <input type="hidden" id="goalId" />
     <div><label class="label-muted" for="goalName">What are you saving for?</label><input type="text" id="goalName" maxlength="40" placeholder="e.g. Japan trip, Emergency fund" required /></div>
-    <div><label class="label-muted" for="goalTarget">Target amount (RM)</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="goalTarget" data-label="Target (RM)" placeholder="0.00" /></div>
+    <div><label class="label-muted" for="goalTarget">Target amount (RM)</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="goalTarget" data-label="Target (RM)" placeholder="5,000.00" /></div>
     <div><label class="label-muted" for="goalDate">Target date</label><input type="date" id="goalDate" required /></div>
-    <div id="goalStartWrap"><label class="label-muted" for="goalStart">Already saved (RM, optional)</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="goalStart" data-label="Already saved (RM)" data-min="0" placeholder="0.00" /></div>
+    <div id="goalStartWrap"><label class="label-muted" for="goalStart">Already saved (RM, optional)</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="goalStart" data-label="Already saved (RM)" data-min="0" placeholder="500.00" /></div>
     <button type="submit" class="btn btn-glow" id="goalSubmitBtn">Create Goal</button>
     <button type="button" class="btn btn-danger-ghost hidden" id="goalDelete">Delete goal</button>
   </form>
@@ -718,7 +718,7 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
     <div class="goal-summary" id="gdSummary"></div>
     <div class="label-muted" id="gdCash" style="margin-bottom:6px"></div>
     <div id="gdQuick" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"></div>
-    <input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="gdAmount" data-label="Amount (RM)" placeholder="Amount (RM)" aria-label="Amount" />
+    <input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="gdAmount" data-label="Amount (RM)" placeholder="100.00" aria-label="Amount" />
     <div class="row-2"><button type="button" class="btn btn-ghost hold-btn" id="gdTake" aria-label="Take out, press and hold to confirm"><span class="hold-fill" aria-hidden="true"></span><span class="hold-edge" aria-hidden="true"></span><span class="hold-flash" aria-hidden="true"></span><span class="hold-label" id="gdTakeLabel">Take out</span></button><button type="button" class="btn btn-glow" id="gdAdd">Add money</button></div>
     <p class="note" id="gdNote" style="margin:0;text-align:center">This only sets money aside. It is not logged as an expense.</p>
     <div id="gdHistory"></div>
@@ -735,9 +735,9 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
     <div class="group-label">Money</div>
     <div><label class="label-muted" for="currencySelect">Currency</label><select id="currencySelect"></select><div class="note">Changing currency only changes the symbol. Existing amounts are not converted.</div></div>
     <div><label class="label-muted" for="initialFundInput">Initial Fund (Starting Cash in RM)</label>
-      <div class="inline"><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="initialFundInput" data-label="Initial Fund (RM)" data-min="0" placeholder="0.00" /><button type="button" class="btn btn-glow" id="saveInitialFundBtn">Save</button></div></div>
+      <div class="inline"><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="initialFundInput" data-label="Initial Fund (RM)" data-min="0" placeholder="80.00" /><button type="button" class="btn btn-glow" id="saveInitialFundBtn">Save</button></div></div>
     <div><label class="label-muted" for="budgetInput">Monthly Budget (RM, 0 = off)</label>
-      <div class="inline"><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="budgetInput" data-label="Monthly Budget (RM)" data-min="0" placeholder="0.00" /><button type="button" class="btn btn-ghost" id="saveBudgetBtn">Save</button></div></div>
+      <div class="inline"><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="budgetInput" data-label="Monthly Budget (RM)" data-min="0" placeholder="1,500.00" /><button type="button" class="btn btn-ghost" id="saveBudgetBtn">Save</button></div></div>
     <div class="group-label" data-no-i18n>Language · 语言</div>
     <div><div class="seg lang-seg" id="langPicker" role="group" aria-label="Language / 语言" data-no-i18n><button type="button" data-lang-opt="en" lang="en">English</button><button type="button" data-lang-opt="zh" lang="zh-CN">中文</button></div></div>
     <div class="group-label">Appearance</div>
@@ -762,7 +762,7 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
       <div class="row-2"><button type="button" class="btn btn-ghost btn-sm" id="saveIconBtn">Save Icon PNG</button><button type="button" class="btn btn-ghost btn-sm" id="runSelfTestBtn">Run Self-Test</button></div>
       <div id="selfTestOutputWrap" class="hidden"><div class="label-muted">Self-Test Report</div><pre id="selfTestOutput"></pre></div>
       <div class="label-muted">Apple Shortcuts URL Template</div><pre id="shortcutUrlBox"></pre>
-      <button type="button" class="btn btn-danger-ghost btn-sm" id="resetDemoBtn">Reset to Sample Data</button>
+      <button type="button" class="btn btn-danger-ghost btn-sm" id="resetDemoBtn">Reset All Data</button>
     </div></details>
   </div>
 </div></div>
@@ -843,7 +843,7 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
   <h2>Welcome</h2><p class="label-muted" style="margin:0 0 18px">What should your Ledger call you?<br>You can change this later in Settings.</p>
   <form id="welcomeForm" class="form-grid">
     <input type="text" id="welcomeName" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Your name" aria-label="Your name" />
-    <div id="welcomeFundWrap"><label class="label-muted" for="welcomeFund">Cash you have now (RM, optional)</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="welcomeFund" data-label="Starting cash (RM)" data-min="0" placeholder="0.00" /></div>
+    <div id="welcomeFundWrap"><label class="label-muted" for="welcomeFund">Cash you have now (RM, optional)</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="welcomeFund" data-label="Starting cash (RM)" data-min="0" placeholder="80.00" /></div>
     <button type="submit" class="btn btn-glow">Start</button>
     <button type="button" class="btn btn-text" id="welcomeSkip">Skip for now</button>
   </form>
@@ -935,13 +935,13 @@ const ZH = {
   "Preferences": "偏好设置", "Sound Effects": "音效", "Save, Paid, Undo and Goal reached": "保存、付款、撤销、储蓄目标", "Preview goal sound": "试听达成音效", "Turn on Sound Effects first": "请先开启音效",
   "Backup": "备份", "Export JSON": "导出 JSON", "Export CSV": "导出 CSV", "Import": "导入", "Last JSON export: {d}": "上次导出 JSON：{d}", "No JSON export recorded yet.": "还没有导出过 JSON。",
   "Last backup {n} days ago": "上次备份是 {n} 天前", "Your data has no backup yet": "你的数据还没有备份", "Later": "稍后", "Export": "导出",
-  "Advanced": "高级", "Save Icon PNG": "保存图标 PNG", "Run Self-Test": "运行自检", "Self-Test Report": "自检报告", "Apple Shortcuts URL Template": "苹果“快捷指令”网址模板", "Reset to Sample Data": "重置为示例数据",
+  "Advanced": "高级", "Save Icon PNG": "保存图标 PNG", "Run Self-Test": "运行自检", "Self-Test Report": "自检报告", "Apple Shortcuts URL Template": "苹果“快捷指令”网址模板", "Reset All Data": "清空所有数据",
   "Hi, {name}": "你好，{name}", "Name cleared": "名字已清除", "Budget saved · {a}": "预算已保存 · {a}", "Budget off": "预算已关闭",
   "File doesn’t support": "不支持此文件", "This isn’t a valid Ledger JSON backup.": "这不是有效的账本 JSON 备份。", "Please choose a file exported from this app (Export JSON).": "请选择本应用“导出 JSON”生成的文件。",
   "{t} transactions · {p} plans · {r} terms · {s} presets · {g} goals": "{t} 条交易 · {p} 个计划 · {r} 个分期 · {s} 个快捷项目 · {g} 个目标", "{n} invalid skipped": "已跳过 {n} 条无效数据",
   "Replace current data?": "覆盖当前数据？", "Found {n} record.": "找到 {n} 条数据。", "Found {n} records.": "找到 {n} 条数据。", "This replaces everything currently in the app.": "应用内现有的全部数据将被覆盖。", "Replace": "覆盖",
   "Import complete": "导入完成", "Imported {n} record.": "已导入 {n} 条数据。", "Imported {n} records.": "已导入 {n} 条数据。",
-  "Reset to sample data?": "重置为示例数据？", "All your transactions, plans, terms, saving goals, budget and Initial Fund will be erased and replaced with sample data. This cannot be undone.": "所有交易、计划、分期、储蓄目标、预算和初始资金都会被清除并换成示例数据。此操作无法撤销。", "Yes, Reset": "确定重置",
+  "Reset all data?": "清空所有数据？", "All your transactions, plans, terms, saving goals, budget and Initial Fund will be erased. This cannot be undone.": "所有交易、计划、分期、储蓄目标、预算和初始资金都会被清除。此操作无法撤销。", "Yes, Reset": "确定重置",
   "Are you sure?": "确定吗？", "Cancel": "取消", "Confirm": "确认", "OK": "好的",
   // welcome
   "Welcome": "欢迎", "What should your Ledger call you?": "账本应该怎么称呼你？", "You can change this later in Settings.": "之后可以在设置中修改。", "Cash you have now (RM, optional)": "你目前的现金 (RM，选填)", "Starting cash (RM)": "起始现金 (RM)", "Start": "开始使用", "Skip for now": "暂时跳过",
@@ -1223,26 +1223,7 @@ function filterLedger(data, o) {
   return { items, income, expense };
 }
 
-function getDefaultState() {
-  const ym = currentYM();
-  return {
-    name: "",
-    goals: [],
-    initialFund: 0,
-    budget: 0,
-    transactions: [
-      { id: "t1", type: "income", amount: 3200, category: "Salary", date: `${ym}-01`, note: t("Base Salary"), work: false },
-      { id: "t2", type: "expense", amount: 24.5, category: "Food & Beverage", date: `${ym}-02`, note: t("Lunch"), work: false },
-      { id: "t3", type: "expense", amount: 65, category: "Transportation", date: `${ym}-03`, note: t("Petrol & Parking"), work: true }
-    ],
-    planned: [
-      { id: "p1", title: t("Condo Maintenance Fee"), amount: 183, dueDate: `${ym}-28`, category: "Bills & Utilities", work: false, paid: false },
-      { id: "p2", title: t("Birthday Gift"), amount: 200, dueDate: `${ym}-29`, category: "Gifts & Occasions", work: false, paid: false }
-    ],
-    recurring: [{ id: "r1", title: t("Device Installment"), amount: 150, category: "Shopping & Gear", totalTerms: 12, doneTerms: 3, work: false }],
-    presets: defaultPresets()
-  };
-}
+function getDefaultState() { return getBlankState(); }
 
 // brand-new users start with an empty ledger (sample data stays available under Reset)
 function getBlankState() { return { name: "", goals: [], initialFund: 0, budget: 0, transactions: [], planned: [], recurring: [], presets: defaultPresets() }; }
@@ -1298,6 +1279,7 @@ const fmtCalc = (s) => String(s).replace(/\d+(?:\.\d*)?/g, (m) => {
 });
 // amount fields show "5,000.00" and are read back as numbers
 const fmtField = (n) => fmtCalc((Number(n) || 0).toFixed(2));
+const setAmtOpt = (id, n) => { $(id).value = Number(n) > 0 ? fmtField(n) : ""; };
 const parseAmt = (v) => parseFloat(String(v ?? "").replace(/,/g, ""));
 const amtOf = (id) => parseAmt($(id).value);
 const setAmt = (id, n) => { $(id).value = fmtField(n); };
@@ -1399,7 +1381,7 @@ function calcDone() {
   if (v !== null && v < min) { cs.msg = min > 0 ? "Amount must be greater than 0" : "Amount can’t be negative"; v = null; }
   if (v === null) { buzz(30); calcRender(); return; }
   const changed = parseAmt(input.value) !== v;
-  input.value = fmtField(v);
+  input.value = (v === 0 && input.dataset.min !== undefined) ? "" : fmtField(v);
   if (changed && input.id === "gdAmount") { resetGdMode(); paintGdMode(); }   // typed by hand: back to the safe default
   closeCalc();
 }
@@ -2391,15 +2373,15 @@ function renderRecurring() {
 
 function renderAll() {
   saveState();
-  setAmt("initialFundInput", state.initialFund);
-  setAmt("budgetInput", state.budget);
+  setAmtOpt("initialFundInput", state.initialFund);
+  setAmtOpt("budgetInput", state.budget);
   renderMonthSelect(); renderDashboard(); renderLedger(); renderRecurring(); renderPresets(); renderBackupStatus(); renderName(); renderGoals();
   const baseUrl = window.location.href.split("#")[0].split("?")[0];
   $("shortcutUrlBox").textContent = `${baseUrl}?type=expense&amount=18.50&category=Food%20%26%20Beverage&note=Lunch&work=0`;
 }
 
 /* ---------- Actions ---------- */
-function openSettings() { $("nameInput").value = state.name; setAmt("initialFundInput", state.initialFund); setAmt("budgetInput", state.budget); $("settingsModal").classList.add("open"); }
+function openSettings() { $("nameInput").value = state.name; setAmtOpt("initialFundInput", state.initialFund); setAmtOpt("budgetInput", state.budget); $("settingsModal").classList.add("open"); }
 function openSettingsAndFocusFund() { openSettings(); setTimeout(() => openCalc($("initialFundInput")), 80); }
 function commitInitialFund() {
   const v = amtOf("initialFundInput");
@@ -2842,7 +2824,7 @@ $("importJsonInput").addEventListener("change", (e) => {
 });
 
 $("resetDemoBtn").addEventListener("click", () => {
-  askConfirm(t("Reset to sample data?"), t("All your transactions, plans, terms, saving goals, budget and Initial Fund will be erased and replaced with sample data. This cannot be undone."), t("Yes, Reset"), () => {
+  askConfirm(t("Reset all data?"), t("All your transactions, plans, terms, saving goals, budget and Initial Fund will be erased. This cannot be undone."), t("Yes, Reset"), () => {
     const keep = state.name; state = getDefaultState(); state.name = keep; selectedMonth = currentYM(); renderAll(); $("settingsModal").classList.remove("open");
   });
 });
