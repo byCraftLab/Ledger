@@ -1716,14 +1716,137 @@ function applyLang() {
   document.querySelectorAll("[data-zh]").forEach(el => { if (el.dataset.en === undefined) el.dataset.en = el.textContent; el.textContent = ZH ? el.dataset.zh : el.dataset.en; });
   document.querySelectorAll("[data-zh-ph]").forEach(el => { if (el.dataset.enPh === undefined) el.dataset.enPh = el.placeholder; el.placeholder = ZH ? el.dataset.zhPh : el.dataset.enPh; });
   document.querySelectorAll("#langPicker button").forEach(b => { const on = b.dataset.langOpt === langPref; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on); });
-  const zb = document.querySelector('#langPicker [data-lang-opt="zh"]'); if (zb) zb.textContent = tr("Chinese", "中文");
-  const ln = $("langNote"); if (ln) ln.textContent = ZH ? "中文目前覆盖「入账解锁」及其动画，其余界面保持英文。" : "";
+  const zb = document.querySelector('#langPicker [data-lang-opt="zh"]'); if (zb) zb.textContent = "中文";
+  const ln = $("langNote"); if (ln) ln.textContent = "";
+  zhApplyAll();
 }
 $("langPicker").addEventListener("click", (e) => {
   const b = e.target.closest("[data-lang-opt]"); if (!b || b.dataset.langOpt === langPref) return;
   langPref = b.dataset.langOpt; ZH = langPref === "zh"; writeKey(LANG_KEY, langPref);
   applyLang(); renderAll(); themeSweep(); buzz(8);
 });
+/* ---------- Full Chinese (zh) layer: every screen, toast, dialog and date follows the language switch ---------- */
+const ZH_D = {
+  "MY LEDGER":"我的账本","Hey there":"你好","Monthly Spending":"本月支出","Your money":"我的资金","Total Cash":"总现金","Monthly Net":"本月结余","Monthly Income":"本月收入","Initial Fund":"初始资金","Edit ›":"编辑 ›",
+  "Saving goals":"储蓄目标","+ New Goal":"+ 新目标","To pay":"待付款","+ Add Plan":"+ 添加计划","Tap the circle to mark paid · tap a row to edit":"点圆圈标记已付 · 点一行可编辑","Where it went":"钱花哪了",
+  "Expense (-)":"支出 (-)","Income (+)":"收入 (+)","Amount (RM)":"金额 (RM)","Quick fill":"快速填充","Manage":"管理","Done":"完成","Category":"分类","Date":"日期","Today":"今天","Yesterday":"昨天","Note":"备注",
+  "Lunch, Petrol…":"午餐、汽油…","Work Purpose":"工作用途","Mark if related to work / business claim":"与工作 / 公司报销相关时开启","Save as preset":"存为快捷项","Save Entry":"保存记录","Note or merchant":"备注或商家",
+  "Search note, category or amount":"搜索备注、分类或金额","Search transactions":"搜索交易","This month":"本月","All time":"全部时间","All":"全部","Expenses":"支出","Income":"收入","Work Only":"仅工作","All categories":"全部分类",
+  "Recurring & Terms":"定期与分期","Tap the circle to log a term · tap a row to edit":"点圆圈记入一期 · 点一行可编辑","Add Rule":"添加规则","Quick Add Entry":"快速记账","Add":"添加",
+  "Overview":"总览","Log":"记账","Ledger":"账本","Terms":"分期","Add entry":"记一笔","Period":"期间","Month":"月份","Type":"类型","Theme":"主题",
+  "Edit Entry":"编辑记录","Note / Merchant":"备注 / 商家","Update Entry":"更新记录","Delete entry":"删除记录","Add Planned Outlay":"添加计划支出","Edit Planned Outlay":"编辑计划支出",
+  "Item (e.g. Dental Checkup, Road Tax)":"项目（例如 洗牙、路税）","Save Planned Outlay":"保存计划支出","Update Planned Outlay":"更新计划支出","Delete plan":"删除计划",
+  "New Rule":"新建规则","Edit Rule":"编辑规则","Title (e.g. Phone Installment, Gym)":"名称（例如 手机分期、健身房）","Total Terms (0 = Open)":"总期数（0 = 不限）","Completed Terms":"已完成期数","Add Recurring Rule":"添加定期规则","Delete rule":"删除规则",
+  "New Saving Goal":"新建储蓄目标","Edit Goal":"编辑目标","What are you saving for?":"你在为什么存钱？","e.g. Japan trip, Emergency fund":"例如 日本旅行、应急基金","Target amount (RM)":"目标金额 (RM)","Target date":"目标日期",
+  "Already saved (RM, optional)":"已存金额 (RM，可选)","Create Goal":"创建目标","Save Changes":"保存修改","Delete goal":"删除目标","Edit":"编辑","Close":"关闭",
+  "Add money":"存入","Take out":"取出","Hold to take out":"长按取出","✓ Taken out":"✓ 已取出","Take out, press and hold to confirm":"取出（长按确认）","History":"历史记录","Remove this record":"移除这条记录","Amount":"金额",
+  "Press and hold Take out to confirm. The money goes back to Total Cash, not logged as income.":"按住「取出」确认。钱会回到总现金，不会记为收入。","This only sets money aside. It is not logged as an expense.":"这只是把钱预留起来，不会记为支出。",
+  "Settings":"设置","You":"我","Your name":"你的名字","Save":"保存","Money":"资金","Initial Fund (Starting Cash in RM)":"初始资金（起始现金，RM）","Monthly Budget (RM, 0 = off)":"每月预算（RM，0 = 关闭）",
+  "Appearance":"外观","Auto":"自动","Dark":"深色","Day":"日间","Colour":"颜色","Lime":"青柠","Matcha":"抹茶","Aqua":"水蓝","Lagoon":"潟湖","Ocean":"海洋","Cobalt":"钴蓝","Amber":"琥珀","Iris":"鸢尾",
+  "Language":"语言","Preferences":"偏好设置","Sound Effects":"音效","Save, Paid, Undo and Goal reached":"保存、已付、撤销与目标达成","Preview goal sound":"试听目标音效","Backup":"备份","Export JSON":"导出 JSON","Export CSV":"导出 CSV","Import":"导入",
+  "Advanced":"高级","Save Icon PNG":"保存图标 PNG","Run Self-Test":"运行自检","Self-Test Report":"自检报告","Apple Shortcuts URL Template":"Apple 快捷指令 URL 模板","Reset to Sample Data":"重置为示例数据",
+  "No JSON export recorded yet.":"尚无 JSON 导出记录。","Your data has no backup yet":"你的数据还没有备份","Later":"稍后","Export":"导出",
+  "Are you sure?":"确定吗？","Cancel":"取消","Confirm":"确认","OK":"好的","Delete":"删除","Remove":"移除","Replace":"替换","Log again":"再记一次","Yes, Reset":"是，重置","Undo":"撤销","Undone":"已撤销",
+  "Calculator":"计算器","Enter amount":"输入金额","Invalid":"无效","Starting cash (RM)":"起始现金 (RM)","Target (RM)":"目标 (RM)","Already saved (RM)":"已存 (RM)","Initial Fund (RM)":"初始资金 (RM)","Monthly Budget (RM)":"每月预算 (RM)","Price (RM)":"价格 (RM)",
+  "Goal reached!":"目标达成！","Nice!":"太棒了！","Dipped below target":"低于目标了","Got it":"知道了","Welcome":"欢迎","What should your Ledger call you?":"账本该怎么称呼你？","You can change this later in Settings.":"之后可以在设置里修改。",
+  "Cash you have now (RM, optional)":"你现有的现金（RM，可选）","Start":"开始","Skip for now":"暂时跳过",
+  "Available after dues":"扣除待付后可用","Cash minus unpaid dues · tap for details":"现金减去未付款项 · 点开查看详情","Total Cash (goals already excluded)":"总现金（已扣除目标）","Unpaid plans (to month end)":"未付计划（至月底）","Recurring not logged":"未记入的定期项","Kept apart in goals":"目标中已预留",
+  "No planned outlays yet.":"还没有计划支出。","Work":"工作","Overdue":"逾期","Paid":"已付","Completed":"已完成","Daily spending":"每日支出","Expenses by category":"按分类的支出",
+  "No presets yet. Fill in the form below, then tap “Save as preset”.":"还没有快捷项。填写下面的表单后，点「存为快捷项」。","No matching entries.":"没有匹配的记录。","Claim CSV":"报销 CSV","Clear":"清除",
+  "No recurring rules yet.":"还没有定期规则。","Total Recurring · per month":"每月定期总额","Breakdown":"明细","Personal":"个人","Open-ended per month":"不限期（每月）","Left on fixed terms":"固定期数剩余",
+  "Saving for something? Set a target and a date,":"在为某件事存钱吗？设定目标和日期，","and see how much to put aside.":"看看每期该存多少。",
+  "Can’t undo: later withdrawals use this money":"无法撤销：之后的取出用到了这笔钱","Can’t remove this":"无法移除","A later withdrawal uses this money. Remove that withdrawal first.":"之后的取出用到了这笔钱，请先移除那笔取出。","Remove this record?":"移除这条记录？",
+  "Right on your target date":"正好在目标日期达成","Enter an amount first":"请先输入金额","Amount must be greater than 0":"金额必须大于 0","Amount can’t be negative":"金额不能为负数",
+  "Delete entry?":"删除这条记录？","The linked plan / term / wish will be rolled back.":"关联的计划 / 分期 / 心愿将被回滚。","Delete plan?":"删除计划？","Log another term?":"再记一期？","Delete rule?":"删除规则？","Past logged entries stay in the Ledger.":"已记入的记录会保留在账本中。",
+  "Delete goal?":"删除目标？","The money returns to your available balance.":"钱会回到可用余额。","Name cleared":"名字已清除","Turn on Sound Effects first":"请先开启音效","Budget off":"预算已关闭",
+  "Press and hold Take out to confirm":"按住「取出」确认","Give your goal a name":"给目标起个名字","Enter a target amount":"请输入目标金额","Pick today or a later date":"请选择今天或之后的日期","Goal updated":"目标已更新","Goal created":"目标已创建",
+  "File doesn’t support":"不支持此文件","This isn’t a valid Ledger JSON backup.":"这不是有效的账本 JSON 备份。","Please choose a file exported from this app (Export JSON).":"请选择由本应用导出的文件（导出 JSON）。",
+  "Replace current data?":"替换当前数据？","This replaces everything currently in the app.":"这会替换应用中的全部现有数据。","Import complete":"导入完成","Reset to sample data?":"重置为示例数据？",
+  "All your transactions, plans, terms, saving goals, wishes, budget and Initial Fund will be erased and replaced with sample data. This cannot be undone.":"你的全部交易、计划、分期、储蓄目标、心愿、预算和初始资金都会被清除，并替换为示例数据。此操作无法撤销。",
+  "Amount needed":"需要金额","Enter an amount first, then tap Save as preset.":"请先输入金额，再点「存为快捷项」。","Preset limit":"快捷项已达上限","You can keep up to 16 presets. Remove one in Manage first.":"最多可保存 16 个快捷项，请先在「管理」中移除一个。",
+  "Food & Beverage":"餐饮","Bills & Utilities":"账单与水电","Transportation":"交通","Travel":"旅行","Gifts & Occasions":"礼物与节庆","Personal Care":"个人护理","Entertainment":"娱乐","Professional Services":"专业服务","Shopping & Gear":"购物与装备",
+  "Health & Wellness":"健康与保健","Petrol & Parking":"汽油与停车","Others":"其他","Salary":"薪资","Commission & Bonus":"佣金与奖金","Claim Reimbursement":"报销","Side Hustle":"副业","Other Income":"其他收入",
+  "Food":"餐饮","Bills":"账单","Transport":"交通","Gifts":"礼物","Care":"护理","Fun":"娱乐","Services":"服务","Shopping":"购物","Health":"健康","Bonus":"奖金","Claim":"报销","Side job":"副业","Other":"其他"
+};
+const ZH_A = "([−+\\-]?\\s?RM[\\s\\u00a0]?[\\d,]*\\.?\\d+[kMB]?)";
+const zr = (s, rep) => [new RegExp(s.replace(/\{A\}/g, ZH_A)), rep];
+const ZH_R = [
+  zr("^Hey (.+)$", "你好，$1"), zr("^Hi, (.+)$", "你好，$1"), zr("^(.+)'S LEDGER$", "$1 的账本"),
+  zr("^Spent in (.+)$", "$1 支出"), zr("^excl\\. {A} in goals$", "不含目标中的 $1"), zr("^No spending in (.+) to compare$", "$1 没有支出可对比"), zr("^(.+%) vs (.+)$", "$1 较 $2"),
+  zr("^Budget {A} · (\\d+)% used$", "预算 $1 · 已用 $2%"), zr("^Over {A}$", "超支 $1"), zr("^About {A} per day for (\\d+) days? incl\\. today$", "平均每天约 $1，共 $2 天（含今天）"),
+  zr("^{A} left · ends ~(.+)$", "剩余 $1 · 约 $2 结束"), zr("^{A} left$", "剩余 $1"), zr("^(\\d+) unpaid · {A}$", "$1 项未付 · $2"),
+  [/^(Paid · )?Due (.+?)( ·)?$/, (m, p, d, t) => (p ? "已付 · " : "") + "到期 " + d + (t || "")],
+  zr("^Paid · {A}$", "已付 · $1"), zr("^(\\d+)d late$", "逾期 $1 天"), zr("^in (\\d+)d$", "$1 天后"),
+  zr("^Mark as paid: (.+)$", "标记已付：$1"), zr("^Log 1 Term: (.+)$", "记入一期：$1"),
+  zr("^No spending recorded for (.+)\\.$", "$1 没有支出记录。"), zr("^No expense entries for (.+)\\.$", "$1 没有支出记录。"), zr("^Peak {A}$", "最高 $1"),
+  zr("^(.+) · {A} filled$", "已填入 $1 · $2"), zr("^Preset saved: (.+)$", "快捷项已保存：$1"),
+  zr("^Total in (.+)$", "总收入 $1"), zr("^Total out (.+)$", "总支出 $1"), zr("^Net (.+)$", "净额 $1"),
+  zr("^(\\d+) (?:entry|entries) · In {A} · Out {A}$", "$1 笔 · 收入 $2 · 支出 $3"),
+  zr("^(\\d+) active rules?$", "$1 条生效规则"), zr("^Not logged yet \\((\\d+)\\)$", "尚未记入（$1）"),
+  zr("^Open-ended · (\\d+) logged$", "不限期数 · 已记 $1 期"), zr("^(\\d+)/(\\d+) done · (\\d+) left$", "已完成 $1/$2 · 剩余 $3 期"), zr("^(.+) logged$", "$1 已记入"),
+  zr("^Reached (.+)$", "已于 $1 达成"), zr("^Date passed · {A} to go$", "已过期限 · 还差 $1"), zr("^Save about {A} a month$", "每月约存 $1"), zr("^Due today · {A} to go$", "今天到期 · 还差 $1"),
+  zr("^Save about {A} a day · (\\d+) days incl\\. today$", "每天约存 $1 · 共 $2 天（含今天）"), zr("^{A} kept out of Total Cash$", "$1 已从总现金中预留"),
+  zr("^of {A} · by (.+)$", "/ $1 · 截止 $2"), zr("^of {A}$", "/ $1"), zr("^By (.+)$", "截止 $1"),
+  zr("^Total Cash now: {A}$", "当前总现金：$1"), zr("^Total Cash is {A} · log income to cover it$", "总现金为 $1 · 请先记入收入补足"),
+  zr("^Monthly {A}$", "每月 $1"), zr("^Fill to target {A}$", "补满目标 $1"), zr("^Take out all {A}$", "全部取出 $1"), zr("^Hold (\\d+)%$", "按住 $1%"),
+  zr("^(.+) · {A} saved$", "$1 · 已存 $2"), zr("^{A} saved$", "已存 $1"), zr("^{A} of {A}$", "$1 / $2"),
+  zr("^(\\d+) days? ahead of your date$", "比目标日期提前 $1 天"), zr("^{A} to go · (\\d+) days? left$", "还差 $1 · 还剩 $2 天"), zr("^{A} to go · due today$", "还差 $1 · 今天到期"),
+  zr("^Only {A} saved in this goal$", "这个目标里只存了 $1"),
+  [new RegExp("^Saved to (.+?) · " + ZH_A + " out of Total Cash( \\(now negative, add income or Initial Fund\\))?$"), (m, n, a, neg) => "已存入 " + n + " · 从总现金扣除 " + a + (neg ? "（现为负数，请补充收入或初始资金）" : "")],
+  zr("^Took out {A} · back in Total Cash$", "已取出 $1 · 回到总现金"), zr("^Saved · {A}$", "已保存 · $1"), zr("^Logged: (.+)$", "已记入：$1"),
+  zr("^(.+) already has a term logged in (.+)\\.$", "$1 在 $2 已记入过一期。"), zr("^Budget saved · {A}$", "预算已保存 · $1"),
+  zr("^Found (\\d+) records?\\.$", "找到 $1 条记录。"), zr("^Imported (\\d+) records?\\.$", "已导入 $1 条记录。"), zr("^(\\d+) invalid skipped$", "已跳过 $1 条无效记录"),
+  zr("^(\\d+) transactions · (\\d+) plans · (\\d+) terms · (\\d+) presets · (\\d+) goals · (\\d+) wishes$", "$1 笔交易 · $2 个计划 · $3 个分期 · $4 个快捷项 · $5 个目标 · $6 个心愿"),
+  [/^Follows your phone · now (Day|Dark)$/, (m, d) => "跟随手机 · 当前" + (d === "Day" ? "日间" : "深色")],
+  zr("^Last JSON export: (.+)$", "上次导出 JSON：$1"), zr("^Last backup (\\d+) days? ago$", "上次备份是 $1 天前")
+];
+function zhLine(line, exact) {
+  const m = line.match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2];
+  if (!core) return line;
+  if (Object.prototype.hasOwnProperty.call(ZH_D, core)) return m[1] + ZH_D[core] + m[3];
+  if (exact) return line;
+  for (const [re, rep] of ZH_R) if (re.test(core)) return m[1] + core.replace(re, rep) + m[3];
+  return line;
+}
+const zhText = (s, exact) => s.indexOf("\n") < 0 ? zhLine(s, exact) : s.split("\n").map(l => zhLine(l, exact)).join("\n");
+const zhOrig = new WeakMap(), zhAttrOrig = new WeakMap();
+const ZH_SKIP = "[data-zh],script,style,pre,textarea", ZH_EXACT = ".item-title,#gdTitle,.preset";
+function zhNode(n) {
+  const p = n.parentNode; if (!p || p.nodeType !== 1 || p.closest(ZH_SKIP)) return;
+  const rec = zhOrig.get(n), cur = n.nodeValue;
+  if (ZH) {
+    if (rec && cur === rec.zh) return;
+    const z = zhText(cur, !!p.closest(ZH_EXACT));
+    if (z !== cur) { zhOrig.set(n, { en: cur, zh: z }); n.nodeValue = z; } else if (rec) zhOrig.delete(n);
+  } else if (rec && cur === rec.zh) { n.nodeValue = rec.en; zhOrig.delete(n); }
+}
+function zhAttr(el, a) {
+  if (a === "placeholder" && el.hasAttribute("data-zh-ph")) return;
+  const cur = el.getAttribute(a); if (cur == null) return;
+  const all = zhAttrOrig.get(el) || {}, r = all[a];
+  if (ZH) {
+    if (r && cur === r.zh) return;
+    const z = zhText(cur, false);
+    if (z !== cur) { all[a] = { en: cur, zh: z }; zhAttrOrig.set(el, all); el.setAttribute(a, z); }
+  } else if (r && cur === r.zh) { el.setAttribute(a, r.en); delete all[a]; }
+}
+function zhWalk(root) {
+  if (root.nodeType === 3) { zhNode(root); return; }
+  if (root.nodeType !== 1) return;
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = tw.nextNode())) zhNode(n);
+  [root, ...root.querySelectorAll("[placeholder],[title],[aria-label]")].forEach(el => ["placeholder", "title", "aria-label"].forEach(a => { if (el.hasAttribute(a)) zhAttr(el, a); }));
+}
+function zhApplyAll() { zhWalk(document.body); if (zhObs) zhObs.takeRecords(); }
+const zhObs = new MutationObserver((muts) => {
+  for (const mu of muts) {
+    if (mu.type === "childList") mu.addedNodes.forEach(zhWalk);
+    else if (mu.type === "characterData") zhNode(mu.target);
+    else if (mu.type === "attributes") zhAttr(mu.target, mu.attributeName);
+  }
+  zhObs.takeRecords();                           // drop the records caused by our own edits
+});
+zhObs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "title", "aria-label"] });
 const nb = (str) => String(str).replace(/RM /g, "RM\u00a0");
 const fmtMult = (m) => "×" + String(Math.round(m * 100) / 100);
 const wishTarget = (w) => Math.round(w.price * w.mult * 100) / 100;
@@ -1907,11 +2030,13 @@ function fmtD(s) {
   const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!m) return escapeHtml(s);
   const mon = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[2] - 1];
-  return `${+m[3]} ${mon}${m[1] === String(new Date().getFullYear()) ? "" : " " + m[1]}`;
+  const sameYear = m[1] === String(new Date().getFullYear());
+  if (ZH) return sameYear ? `${+m[2]}月${+m[3]}日` : `${m[1]}年${+m[2]}月${+m[3]}日`;
+  return `${+m[3]} ${mon}${sameYear ? "" : " " + m[1]}`;
 }
 
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const fmtYM = (ym) => `${MONTHS[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)}`;
+const fmtYM = (ym) => ZH ? `${ym.slice(0, 4)}年${+ym.slice(5, 7)}月` : `${MONTHS[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)}`;
 /* category icons (simple line glyphs) */
 const ICONS = {
   "Food & Beverage": ["Food", '<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4.5-3.5 9H17"/>'],
