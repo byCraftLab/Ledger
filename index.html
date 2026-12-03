@@ -1766,9 +1766,9 @@ const ZH_D = {
   "Amount needed":"需要金额","Enter an amount first, then tap Save as preset.":"请先输入金额，再点「存为快捷项」。","Preset limit":"快捷项已达上限","You can keep up to 16 presets. Remove one in Manage first.":"最多可保存 16 个快捷项，请先在「管理」中移除一个。",
   "Food & Beverage":"餐饮","Bills & Utilities":"账单与水电","Transportation":"交通","Travel":"旅行","Gifts & Occasions":"礼物与节庆","Personal Care":"个人护理","Entertainment":"娱乐","Professional Services":"专业服务","Shopping & Gear":"购物与装备",
   "Health & Wellness":"健康与保健","Petrol & Parking":"汽油与停车","Others":"其他","Salary":"薪资","Commission & Bonus":"佣金与奖金","Claim Reimbursement":"报销","Side Hustle":"副业","Other Income":"其他收入",
-  "Food":"餐饮","Bills":"账单","Transport":"交通","Gifts":"礼物","Care":"护理","Fun":"娱乐","Services":"服务","Shopping":"购物","Health":"健康","Bonus":"奖金","Claim":"报销","Side job":"副业","Other":"其他"
+  "Custom multiplier":"自定义倍数","Food":"餐饮","Bills":"账单","Transport":"交通","Gifts":"礼物","Care":"护理","Fun":"娱乐","Services":"服务","Shopping":"购物","Health":"健康","Bonus":"奖金","Claim":"报销","Side job":"副业","Other":"其他"
 };
-const ZH_A = "([−+\\-]?\\s?RM[\\s\\u00a0]?[\\d,]*\\.?\\d+[kMB]?)";
+const ZH_A = "([−+\\-]?\\s?RM[\\s\\u00a0]?[−+\\-]?[\\d,]*\\.?\\d+[kMB]?)";
 const zr = (s, rep) => [new RegExp(s.replace(/\{A\}/g, ZH_A)), rep];
 const ZH_R = [
   zr("^Hey (.+)$", "你好，$1"), zr("^Hi, (.+)$", "你好，$1"), zr("^(.+)'S LEDGER$", "$1 的账本"),
@@ -2550,8 +2550,8 @@ function runSelfTest() {
   t(computeFreeCash(fc) === 3500 && computeAvailable(fc, "2026-05").available === 3500, "Take out returns cash; no double deduction");
   const nb = normalizeState({ transactions: [], name: "  Mei  ", goals: [gl, { name: "bad" }] });
   t(nb.data.name === "Mei" && nb.data.goals.length === 1 && normalizeState({ transactions: [] }).data.goals.length === 0, "Name & goals survive backup; old backups still work");
-  const wd = { transactions: [{ type: "income", amount: 1000, date: "2026-12-03" }, { type: "income", amount: 9000, date: "2026-12-04" }, { type: "income", amount: 5000, date: "2026-11-01" }, { type: "expense", amount: 700, date: "2026-12-05" }] };
-  const w1 = wishPlan({ price: 2799, mult: 3, date: "2026-12-03" }, wd), w2 = wishPlan({ price: 2799, mult: 4, date: "2026-12-03" }, wd);
+  const wsD = isoDaysAgo(5), wd = { transactions: [{ type: "income", amount: 1000, date: isoDaysAgo(5) }, { type: "income", amount: 9000, date: isoDaysAgo(3) }, { type: "income", amount: 5000, date: isoDaysAgo(40) }, { type: "expense", amount: 700, date: isoDaysAgo(2) }] };
+  const w1 = wishPlan({ price: 2799, mult: 3, date: wsD }, wd), w2 = wishPlan({ price: 2799, mult: 4, date: wsD }, wd);
   t(w1.target === 8397 && w1.earned === 10000 && w1.ready && !w2.ready && w2.left === 1196, "Earn-to-Unlock: counts only income since the start date, ×3 unlocks, ×4 does not");
   const wn = normalizeState({ transactions: [], wishes: [{ name: "PS5", price: 2799, mult: 3, date: "2026-12-03" }, { name: "bad", price: 1, mult: 0, date: "2026-12-03" }] });
   t(wn.data.wishes.length === 1 && wn.skipped === 1 && normalizeState({ transactions: [] }).data.wishes.length === 0, "Wishes survive backup; old backups still work");
