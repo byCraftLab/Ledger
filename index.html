@@ -139,6 +139,11 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
 .stat-box{padding:13px 0;min-width:0;text-align:left}
 .stat-box:nth-child(even){padding-left:16px}
 .stat-box:nth-child(n+3){border-top:1px solid var(--line)}
+.cash-main{padding:6px 0 14px}
+.cash-big{font-size:34px;font-weight:750;letter-spacing:-.03em;line-height:1.1;margin-top:4px}
+.stat-val.cash-big.red{color:var(--red)}
+.stats-2{border-top:1px solid var(--line)}
+.stats-2 .stat-box{padding-bottom:2px}
 .stat-btn{background:none;border:none;font:inherit;cursor:pointer}
 .stat-btn:nth-child(odd){padding-left:0;padding-right:0}
 .fund-edit-hint{color:var(--accent);margin-left:2px}
@@ -185,6 +190,9 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
 /* add screen */
 .form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .row-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.log-cash{text-align:center;padding:14px 16px}
+.log-cash .meta{display:block;font-size:13px;margin-top:4px;min-height:18px}
+.log-cash .meta.up{color:var(--accent)}.log-cash .meta.down{color:var(--red)}
 .amount-field{text-align:center;padding:12px 0 4px}
 .amount-field input.calc{height:88px;background:transparent;font-size:58px;letter-spacing:-.03em;text-align:center;border-radius:20px}
 .amount-field input.calc::placeholder{color:var(--ph-dim)}
@@ -398,7 +406,7 @@ input.calc{color:var(--accent);font-weight:750;cursor:pointer;caret-color:transp
 @media (max-height:700px){.calc-stage{min-height:96px}.ck{height:46px;font-size:24px}}
 @media (max-height:520px){.ck{height:36px;font-size:18px}.calc-disp{font-size:34px}.calc-stage{min-height:56px}}
 
-@media (max-width:360px){.brand h1{font-size:21px}.eyebrow{font-size:10px}.hero-amount{font-size:36px}.amount-field input.calc{font-size:46px;height:72px}.stat-val{font-size:15px}.tile{height:62px;font-size:10.5px}.item{gap:8px}.item-main{gap:8px}.item-main .cat-ico,.item-main .chev{display:none}.field .day-chip{padding:0 8px;font-size:11.5px}.row-3{gap:6px}.row-3 .btn{padding:0 4px;font-size:12px}}
+@media (max-width:360px){.cash-big{font-size:28px}.brand h1{font-size:21px}.eyebrow{font-size:10px}.hero-amount{font-size:36px}.amount-field input.calc{font-size:46px;height:72px}.stat-val{font-size:15px}.tile{height:62px;font-size:10.5px}.item{gap:8px}.item-main{gap:8px}.item-main .cat-ico,.item-main .chev{display:none}.field .day-chip{padding:0 8px;font-size:11.5px}.row-3{gap:6px}.row-3 .btn{padding:0 4px;font-size:12px}}
 
 /* ============ MOTION: one "slot reel" language for launch, nav and pages ============ */
 /* launch splash */
@@ -669,11 +677,14 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
     <div class="head"><h2>Your money</h2></div>
     <div class="card">
       <div id="dashAvailable"></div>
-      <div class="stats-grid">
-        <div class="stat-box"><div class="label-muted">Total Cash</div><div class="stat-val" id="dashTotalCash">RM 0.00</div><div class="meta" id="dashSavedNote"></div></div>
-        <div class="stat-box"><div class="label-muted">Monthly Net</div><div class="stat-val" id="dashNet">RM 0.00</div></div>
+      <div class="cash-main">
+        <div class="label-muted">Total Cash</div>
+        <div class="stat-val cash-big" id="dashTotalCash">RM 0.00</div>
+        <div class="meta" id="dashSavedNote"></div>
+      </div>
+      <div class="stats-grid stats-2">
         <div class="stat-box"><div class="label-muted">Monthly Income</div><div class="stat-val" id="dashIncome">RM 0.00</div></div>
-        <button type="button" class="stat-box stat-btn" id="inlineEditFundBtn"><div class="label-muted">Initial Fund <span class="fund-edit-hint">Edit ›</span></div><div class="stat-val" id="dashInitialFund">RM 0.00</div></button>
+        <div class="stat-box"><div class="label-muted">Monthly Net</div><div class="stat-val" id="dashNet">RM 0.00</div></div>
       </div>
     </div>
 
@@ -694,6 +705,11 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
 
   <section id="tab-log" class="hidden">
     <form id="txForm" class="form-grid">
+      <div class="card log-cash">
+        <div class="label-muted"><span id="logCashLbl">Total Cash</span> <span id="logCashSub" style="font-size:12px">(incl. saving goals)</span></div>
+        <div class="stat-val cash-big" id="logCash">RM 0.00</div>
+        <div class="meta" id="logPreview"></div>
+      </div>
       <div class="seg" data-seg="txType" role="group" aria-label="Type"><button type="button" data-v="expense" class="active">Expense (-)</button><button type="button" data-v="income">Income (+)</button></div>
       <select id="txType" class="hidden" aria-hidden="true"><option value="expense">Expense (-)</option><option value="income">Income (+)</option></select>
       <div class="amount-field"><label class="label-muted" for="txAmount">Amount (RM)</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="txAmount" data-label="Amount (RM)" placeholder="0.00" /></div>
@@ -967,7 +983,7 @@ function playLaunchTransition() {
     app.classList.remove("booting");
     if (reducedMotion()) return;
     app.classList.add("boot-anim");
-    ["dashExpense", "dashInitialFund", "dashTotalCash", "dashIncome", "dashNet"].forEach(id => { $(id)._v = 0; });
+    ["dashExpense", "dashTotalCash", "dashIncome", "dashNet"].forEach(id => { $(id)._v = 0; });
     renderDashboard();                       // replay count-up now that it can actually be seen
     setTimeout(() => app.classList.remove("boot-anim"), 800);
   };
@@ -1255,7 +1271,8 @@ function calcEval(src) {
   } catch { return null; }
 }
 
-const cs = { input: null, expr: "", prev: "", res: false, err: false };
+const cs = { input: null, expr: "", prev: "", res: false, err: false, pos: false };
+const CALC_TOK = /[+−×÷()]/;
 const CALC_OPS = "+−×÷";
 const fmtResult = (v) => v.toFixed(2).replace("-", "−");
 
@@ -1287,15 +1304,39 @@ function calcValue() {            // evaluate current expression (tolerates trai
 function calcPress(k) {
   buzz(6); cs.err = false;
   const last = cs.expr.slice(-1);
-  if (k === "AC") { cs.expr = ""; cs.prev = ""; cs.res = false; }
-  else if (k === "⌫") { cs.res = false; cs.expr = cs.expr.slice(0, -1); }
-  else if (k === "=") {
-    if (!cs.res) { const v = calcValue(); if (v === null) cs.err = true; else { cs.prev = cs.expr + " ="; cs.expr = fmtResult(v); cs.res = true; } }
+  if (k === "AC") { cs.expr = ""; cs.prev = ""; cs.res = false; cs.pos = false; }
+  else if (k === "⌫") {
+    const wasRes = cs.res; cs.res = false;
+    const tok = cs.expr.split(CALC_TOK).pop();
+    if (!wasRes && cs.pos && /^\d+\.\d\d$/.test(tok)) {      // POS: shift right
+      const dg = tok.replace(".", "").slice(0, -1).replace(/^0+/, ""), base = cs.expr.slice(0, cs.expr.length - tok.length);
+      if (!dg) cs.expr = base; else { const p = dg.padStart(3, "0"); cs.expr = base + p.slice(0, -2) + "." + p.slice(-2); }
+    } else { if (tok !== "") cs.pos = false; cs.expr = cs.expr.slice(0, -1); }
   }
-  else if (/^\d$/.test(k)) { if (cs.res) { cs.expr = ""; cs.res = false; } if (cs.expr.slice(-1) === ")") cs.expr += "×"; cs.expr += k; }
+  else if (k === "=") {
+    if (!cs.res) { const v = calcValue(); if (v === null) cs.err = true; else { cs.prev = cs.expr + " ="; cs.expr = fmtResult(v); cs.res = true; cs.pos = false; } }
+  }
+  else if (/^\d$/.test(k)) {
+    if (cs.res) { cs.expr = ""; cs.res = false; cs.pos = false; }
+    if (cs.expr.slice(-1) === ")") cs.expr += "×";
+    const tok = cs.expr.split(CALC_TOK).pop();
+    if (tok === "") { cs.pos = true; cs.expr += "0.0" + k; }              // new number: start from cents
+    else if (cs.pos && /^\d+\.\d\d$/.test(tok)) {                         // keep typing: shift left
+      let dg = (tok.replace(".", "") + k).replace(/^0+/, "");
+      if (dg.length > 12) return;
+      dg = dg.padStart(3, "0");
+      cs.expr = cs.expr.slice(0, cs.expr.length - tok.length) + dg.slice(0, -2) + "." + dg.slice(-2);
+    } else cs.expr += k;                                                  // manual decimal point: original behaviour
+  }
   else if (k === ".") {
     if (cs.res) { cs.expr = ""; cs.res = false; }
-    const cur = cs.expr.split(/[+−×÷()]/).pop();
+    let cur = cs.expr.split(/[+−×÷()]/).pop();
+    if (cs.pos && /^\d+\.\d\d$/.test(cur)) {          // POS number -> switch to manual decimal entry (12 . 5 => 12.5)
+      const typed = cur.replace(".", "").replace(/^0+/, "") || "0";
+      cs.expr = cs.expr.slice(0, cs.expr.length - cur.length) + typed + ".";
+      cs.pos = false; calcRender(); return;
+    }
+    cs.pos = false;
     if (cur.includes(".")) return;
     if (cs.expr.slice(-1) === ")") cs.expr += "×";
     cs.expr += cur === "" ? "0." : ".";
@@ -1316,7 +1357,7 @@ function calcPress(k) {
   calcRender();
 }
 function openCalc(input) {
-  cs.input = input; cs.err = false; cs.prev = "";
+  cs.input = input; cs.err = false; cs.prev = ""; cs.pos = false;
   const v = (input.value || "").trim();
   cs.expr = v.replace(/-/g, "−"); cs.res = !!v;
   $("calcLabel").textContent = input.dataset.label || "Amount (RM)";
@@ -1828,7 +1869,7 @@ const ZH_A = "([−+\\-]?\\s?RM[\\s\\u00a0]?[−+\\-]?[\\d,]*\\.?\\d+[kMB]?)";
 const zr = (s, rep) => [new RegExp(s.replace(/\{A\}/g, ZH_A)), rep];
 const ZH_R = [
   zr("^Hey (.+)$", "你好，$1"), zr("^Hi, (.+)$", "你好，$1"), zr("^(.+)'S LEDGER$", "$1 的账本"),
-  zr("^Spent in (.+)$", "$1 支出"), zr("^excl\\. {A} in goals$", "不含目标中的 $1"), zr("^No spending in (.+) to compare$", "$1 没有支出可对比"), zr("^(.+%) vs (.+)$", "$1 较 $2"),
+  zr("^Spent in (.+)$", "$1 支出"), zr("^excl\\. {A} in goals$", "不含储蓄中的 $1"), zr("^No spending in (.+) to compare$", "$1 没有支出可对比"), zr("^(.+%) vs (.+)$", "$1 较 $2"),
   zr("^Budget {A} · (\\d+)% used$", "预算 $1 · 已用 $2%"), zr("^Over {A}$", "超支 $1"), zr("^About {A} per day for (\\d+) days? incl\\. today$", "平均每天约 $1，共 $2 天（含今天）"),
   zr("^{A} left · ends ~(.+)$", "剩余 $1 · 约 $2 结束"), zr("^{A} left$", "剩余 $1"), zr("^(\\d+) unpaid · {A}$", "$1 项未付 · $2"),
   [/^(Paid · )?Due (.+?)( ·)?$/, (m, p, d, t) => (p ? "已付 · " : "") + "到期 " + d + (t || "")],
@@ -2146,11 +2187,24 @@ function renderMonthSelect() {
   state.planned.forEach(p => { if (p.dueDate) months.add(p.dueDate.slice(0, 7)); });
   $("monthSelect").innerHTML = Array.from(months).sort().reverse().map(m => `<option value="${m}" ${m === selectedMonth ? "selected" : ""}>${fmtYM(m)}</option>`).join("");
 }
+function updateLogPreview() {
+  const cash = computeTotalCash(state), el = $("logPreview");
+  $("logCashLbl").textContent = tr("Total Cash", "总现金");
+  $("logCashSub").textContent = tr("(incl. saving goals)", "（含储蓄目标）");
+  $("logCash").className = "stat-val cash-big" + (cash >= 0 ? "" : " red");
+  $("logCash").textContent = formatRM(cash);
+  const amt = parseFloat($("txAmount").value);
+  if (!Number.isFinite(amt) || amt <= 0) { el.className = "meta"; el.textContent = ""; return; }
+  const inc = $("txType").value === "income", after = Math.round((cash + (inc ? amt : -amt)) * 100) / 100;
+  el.className = "meta " + (inc ? "up" : "down");
+  el.textContent = tr(`After saving: ${formatRM(after)} (${inc ? "+" : "−"}${formatRM(amt)})`, `记录后总现金将变为 ${formatRM(after)}（${inc ? "+" : "−"}${formatRM(amt)}）`);
+}
 function renderCategoriesForType() {
   const type = $("txType").value; syncSeg("txType");
   $("txCategory").innerHTML = (type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map(c => `<option value="${c}">${c}</option>`).join("");
   $("workToggleWrap").classList.toggle("hidden", type === "income");
   syncPickers();
+  updateLogPreview();
 }
 function renderEditCategoriesForType(type, cur) {
   syncSeg("editTxType");
@@ -2162,13 +2216,13 @@ function renderStaticCategorySelects() {
   $("plCategory").innerHTML = opts; $("recCategory").innerHTML = opts;
 }
 
+const fmtPct = (n) => n.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function renderDashboard() {
   const m = computeMonthMetrics(state, selectedMonth);
   $("spentLabel").textContent = `Spent in ${fmtYM(selectedMonth)}`;
   const totalCash = computeFreeCash(state), parked = totalSaved(state);
   $("dashSavedNote").textContent = parked ? `excl. ${formatRM(parked)} in goals` : "";
   setMoney("dashExpense", m.expense);
-  setMoney("dashInitialFund", Number(state.initialFund) || 0);
   $("dashTotalCash").className = "stat-val" + (totalCash >= 0 ? "" : " red");
   setMoney("dashTotalCash", totalCash);
   setMoney("dashIncome", m.income);
@@ -2205,8 +2259,8 @@ function renderDashboard() {
   const badge = $("momBadge"), pct = m.momPct, pm = prevYM(selectedMonth), pmName = fmtYM(pm);
   const hasPrev = state.transactions.some(t => t.type === "expense" && (t.date || "").slice(0, 7) === pm);
   if (!hasPrev) { badge.className = "mom-badge mom-flat"; badge.textContent = `No spending in ${pmName} to compare`; }
-  else if (pct > 0) { badge.className = "mom-badge mom-up"; badge.textContent = `▲ +${pct.toFixed(2)}% vs ${pmName}`; }
-  else if (pct < 0) { badge.className = "mom-badge mom-down"; badge.textContent = `▼ ${pct.toFixed(2)}% vs ${pmName}`; }
+  else if (pct > 0) { badge.className = "mom-badge mom-up"; badge.textContent = `▲ +${fmtPct(pct)}% vs ${pmName}`; }
+  else if (pct < 0) { badge.className = "mom-badge mom-down"; badge.textContent = `▼ ${fmtPct(pct)}% vs ${pmName}`; }
   else { badge.className = "mom-badge mom-flat"; badge.textContent = `0.00% vs ${pmName}`; }
 
   const plannedEl = $("plannedList"), today = todayISO();
@@ -2432,7 +2486,7 @@ function renderAll() {
   saveState();
   $("initialFundInput").value = Number(state.initialFund || 0).toFixed(2);
   $("budgetInput").value = Number(state.budget || 0).toFixed(2);
-  renderMonthSelect(); renderDashboard(); renderLedger(); renderRecurring(); renderPresets(); renderBackupStatus(); renderName(); renderGoals(); renderWishes();
+  renderMonthSelect(); renderDashboard(); renderLedger(); renderRecurring(); renderPresets(); renderBackupStatus(); renderName(); renderGoals(); renderWishes(); updateLogPreview();
   const baseUrl = window.location.href.split("#")[0].split("?")[0];
   $("shortcutUrlBox").textContent = `${baseUrl}?type=expense&amount=18.50&category=Food%20%26%20Beverage&note=Lunch&work=0`;
 }
@@ -2732,10 +2786,10 @@ $("txDate").addEventListener("change", syncDayChips);
 document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 $("quickAddBtn").addEventListener("click", () => switchTab("log"));
 $("fabAddBtn").addEventListener("click", () => { if ($("fabAddBtn").classList.contains("rule")) openRecForm(null); else switchTab("log"); });
-$("inlineEditFundBtn").addEventListener("click", openSettingsAndFocusFund);
 $("openSettingsBtn").addEventListener("click", openSettings);
 $("monthSelect").addEventListener("change", (e) => { selectedMonth = e.target.value; renderAll(); });
 $("txType").addEventListener("change", renderCategoriesForType);
+$("txAmount").addEventListener("input", updateLogPreview);
 document.querySelectorAll("[data-seg] button").forEach(b => b.addEventListener("click", () => {
   const sel = $(b.parentElement.dataset.seg); if (sel.value === b.dataset.v) return;
   sel.value = b.dataset.v; sel.dispatchEvent(new Event("change")); buzz(6);
