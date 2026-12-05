@@ -884,6 +884,9 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
       <div class="inline"><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="initialFundInput" data-label="Initial Fund (RM)" data-min="0" placeholder="0.00" /><button type="button" class="btn btn-glow" id="saveInitialFundBtn">Save</button></div></div>
     <div><label class="label-muted" for="budgetInput">Monthly Budget (RM, 0 = off)</label>
       <div class="inline"><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="budgetInput" data-label="Monthly Budget (RM)" data-min="0" placeholder="0.00" /><button type="button" class="btn btn-ghost" id="saveBudgetBtn">Save</button></div></div>
+    <label class="toggle-row"><span><span style="font-weight:600">Payday Cycle</span><span class="meta">Start each month on payday instead of the 1st</span></span><input type="checkbox" id="paydayToggle" /></label>
+    <div id="paydayRow" class="hidden"><label class="label-muted" for="paydayDay">Payday</label>
+      <select id="paydayDay"></select><div class="note" id="paydayNote"></div></div>
     <div class="group-label">Appearance</div>
     <div><div class="seg" id="modePicker" role="group" aria-label="Appearance">
       <button type="button" data-mode-opt="auto">Auto</button>
@@ -902,6 +905,7 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
     <div class="group-label">Preferences</div>
     <label class="toggle-row"><span><span style="font-weight:600">Sound Effects</span><span class="meta">Save, Paid, Undo and Goal reached</span></span><input type="checkbox" id="soundToggle" /></label>
     <button type="button" class="btn btn-ghost btn-sm" id="testGoalSoundBtn">Preview goal sound</button>
+    <div id="installRow" class="hidden"><button type="button" class="btn btn-tint btn-sm" id="installAppBtn">Install app</button><div class="note">Add Ledger to your home screen or desktop</div></div>
     <div class="group-label">Backup</div>
     <div><div class="row-3"><button type="button" class="btn btn-ghost btn-sm" id="exportJsonBtn">Export JSON</button><button type="button" class="btn btn-ghost btn-sm" id="exportCsvBtn">Export CSV</button><label class="btn btn-ghost btn-sm">Import<input type="file" id="importJsonInput" accept="application/json" class="hidden" /></label></div>
       <div class="note" id="lastBackupText"></div></div>
@@ -1102,13 +1106,59 @@ function applyPngAppIcons() {
   if (!url) return;
   $("faviconPng").href = url;
   $("appleTouchIconPng").href = url;
+  queueManifest();
+}
+
+/* ---------- PWA: manifest built at runtime (follows theme + mode), optional sw.js, install button ---------- */
+let manifestTimer = 0, deferredInstall = null;
+function mountManifest() {
+  const i192 = drawIcon(192), i512 = drawIcon(512); if (!i192 || !i512) return;
+  const base = location.href.split("#")[0].split("?")[0], color = document.querySelector('meta[name="theme-color"]').content;
+  const manifest = {
+    id: base, name: "Ledger · RM", short_name: "Ledger", description: "Personal expense tracker in RM",
+    start_url: base, scope: base.slice(0, base.lastIndexOf("/") + 1), display: "standalone", orientation: "portrait",
+    theme_color: color, background_color: color,
+    icons: [{ src: i192, sizes: "192x192", type: "image/png", purpose: "any" }, { src: i512, sizes: "512x512", type: "image/png", purpose: "any maskable" }]
+  };
+  let link = document.querySelector('link[rel="manifest"]');
+  if (!link) { link = document.createElement("link"); link.rel = "manifest"; document.head.appendChild(link); }
+  const old = link.href, url = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+  link.href = url;
+  if (old && old.startsWith("blob:")) setTimeout(() => URL.revokeObjectURL(old), 3000);
+}
+function queueManifest() { clearTimeout(manifestTimer); manifestTimer = setTimeout(mountManifest, 250); }
+function renderInstallRow() {
+  const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  const el = document.getElementById("installRow"); if (el) el.classList.toggle("hidden", !deferredInstall || standalone);
+}
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; renderInstallRow(); });
+window.addEventListener("appinstalled", () => { deferredInstall = null; renderInstallRow(); });
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {     // needs sw.js saved next to index.html; app works without it
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
 
 /* ---------- Helpers ---------- */
 const pad = (n) => String(n).padStart(2, "0");
 function tomorrowISO() { const d = new Date(); d.setDate(d.getDate() + 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
 function todayISO() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; } // local date (not UTC)
-function currentYM() { return todayISO().slice(0, 7); }
+// Payday Cycle: with it on, a date from paydayDay onward belongs to NEXT month's period (25 Nov – 24 Dec = Dec). Off = calendar month.
+function cleanPayday(v) { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(28, Math.max(1, n)) : 25; }
+const paydayOn = (cfg) => !!cfg && cfg.paydayEnabled === true && cleanPayday(cfg.paydayDay) > 1;   // day 1 = calendar month
+function ymOf(date, cfg) {
+  const s = String(date || ""), ym = s.slice(0, 7);
+  if (!paydayOn(cfg)) return ym;
+  const d = parseInt(s.slice(8, 10), 10); if (!(d >= cleanPayday(cfg.paydayDay))) return ym;
+  const y = +s.slice(0, 4), m = +s.slice(5, 7);
+  return m === 12 ? `${y + 1}-01` : `${y}-${pad(m + 1)}`;
+}
+function currentYM() { let c = null; try { c = state; } catch {} return ymOf(todayISO(), c); }   // state may not exist yet at first call
+function periodBounds(ym, cfg) {                 // first day, last day and length of a period
+  const [y, m] = ym.split("-").map(Number), iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const a = paydayOn(cfg) ? new Date(y, m - 2, cleanPayday(cfg.paydayDay)) : new Date(y, m - 1, 1);
+  const b = paydayOn(cfg) ? new Date(y, m - 1, cleanPayday(cfg.paydayDay) - 1) : new Date(y, m, 0);
+  return { start: iso(a), end: iso(b), days: Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5) + 1 };
+}
+const dayDiff = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
 function prevYM(ym) { const [y, m] = ym.split("-").map(Number); const d = new Date(y, m - 2, 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; }
 function formatRM(num) { const n = Number.isFinite(num) ? num : 0; return `RM ${n.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
 function escapeHtml(str) { return String(str ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
@@ -1186,7 +1236,7 @@ function normalizeState(d) {
     presets.push({ id: psId(s.id, "ps"), label: str(s.label, "").slice(0, 20), type: s.type, amount, category: str(s.category, s.type === "income" ? "Other Income" : "Others"), note: typeof s.note === "string" ? s.note.slice(0, 200) : "", work: s.type === "expense" && Boolean(s.work) });
   }
   return {
-    data: { name: cleanName(d.name), goals, wishes, initialFund: Math.max(0, Number(d.initialFund) || 0), budget: Math.max(0, Number(d.budget) || 0), transactions, planned, recurring, presets: hasPresets ? presets : defaultPresets() },
+    data: { name: cleanName(d.name), goals, wishes, initialFund: Math.max(0, Number(d.initialFund) || 0), budget: Math.max(0, Number(d.budget) || 0), paydayEnabled: d.paydayEnabled === true, paydayDay: cleanPayday(d.paydayDay), transactions, planned, recurring, presets: hasPresets ? presets : defaultPresets() },
     counts: { goals: goals.length, wishes: wishes.length, tx: transactions.length, planned: planned.length, rec: recurring.length, presets: hasPresets ? presets.length : 0 },
     skipped
   };
@@ -1194,7 +1244,7 @@ function normalizeState(d) {
 
 function filterLedger(data, o) {
   const q = (o.q || "").trim().toLowerCase();
-  let items = data.transactions.filter(t => o.all || (t.date || "").slice(0, 7) === o.month);
+  let items = data.transactions.filter(t => o.all || ymOf(t.date, data) === o.month);
   if (o.filter === "expense") items = items.filter(t => t.type === "expense");
   if (o.filter === "income") items = items.filter(t => t.type === "income");
   if (o.filter === "work") items = items.filter(t => t.type === "expense" && t.work);
@@ -1207,13 +1257,14 @@ function filterLedger(data, o) {
 }
 
 function getDefaultState() {
-  const ym = currentYM();
+  const ym = todayISO().slice(0, 7);            // sample data always sits in the calendar month
   return {
     name: "",
     goals: [],
     wishes: [],
     initialFund: 0,
     budget: 0,
+    paydayEnabled: false, paydayDay: 25,
     transactions: [
       { id: "t1", type: "income", amount: 3200, category: "Salary", date: `${ym}-01`, note: "Base Salary", work: false },
       { id: "t2", type: "expense", amount: 24.5, category: "Food & Beverage", date: `${ym}-02`, note: "Lunch", work: false },
@@ -1229,7 +1280,7 @@ function getDefaultState() {
 }
 
 // brand-new users start with an empty ledger (sample data stays available under Reset)
-function getBlankState() { return { name: "", goals: [], wishes: [], initialFund: 0, budget: 0, transactions: [], planned: [], recurring: [], presets: defaultPresets() }; }
+function getBlankState() { return { name: "", goals: [], wishes: [], initialFund: 0, budget: 0, paydayEnabled: false, paydayDay: 25, transactions: [], planned: [], recurring: [], presets: defaultPresets() }; }
 let isNewUser = false;
 let state = loadState();
 let selectedMonth = currentYM();
@@ -1411,13 +1462,13 @@ function computeTotalCash(data) {
 function computeMonthMetrics(data, ym) {
   let expense = 0, income = 0, workSpend = 0, personalSpend = 0;
   const byCategory = {};
-  for (const t of data.transactions.filter(t => (t.date || "").slice(0, 7) === ym)) {
+  for (const t of data.transactions.filter(t => ymOf(t.date, data) === ym)) {
     const a = Number(t.amount) || 0;
     if (t.type === "income") income += a;
     else { expense += a; if (t.work) workSpend += a; else personalSpend += a; byCategory[t.category] = (byCategory[t.category] || 0) + a; }
   }
   const pm = prevYM(ym);
-  const prevExpense = data.transactions.filter(t => t.type === "expense" && (t.date || "").slice(0, 7) === pm).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+  const prevExpense = data.transactions.filter(t => t.type === "expense" && ymOf(t.date, data) === pm).reduce((s, t) => s + (Number(t.amount) || 0), 0);
   let momPct = 0;
   if (prevExpense > 0) momPct = ((expense - prevExpense) / prevExpense) * 100;
   else if (expense > 0) momPct = 100;
@@ -1457,11 +1508,11 @@ function buildCsv(txs) {
 /* ---------- Commitments (recurring rules are treated as monthly) ---------- */
 const sumBy = (list, f) => Math.round(list.reduce((n, x) => n + (Number(f(x)) || 0), 0) * 100) / 100;
 const isFinished = (r) => r.totalTerms > 0 && r.doneTerms >= r.totalTerms;
-const loggedIn = (data, ruleId, ym) => data.transactions.some(t => t.src && t.src.k === "r" && t.src.id === ruleId && (t.date || "").slice(0, 7) === ym);
+const loggedIn = (data, ruleId, ym) => data.transactions.some(t => t.src && t.src.k === "r" && t.src.id === ruleId && ymOf(t.date, data) === ym);
 function computeRecurringSummary(data, ym) {
   const active = data.recurring.filter(r => !isFinished(r)), fixed = active.filter(r => r.totalTerms > 0);
   const ids = new Set(data.recurring.map(r => r.id));
-  const loggedTx = data.transactions.filter(t => t.src && t.src.k === "r" && ids.has(t.src.id) && (t.date || "").slice(0, 7) === ym);
+  const loggedTx = data.transactions.filter(t => t.src && t.src.k === "r" && ids.has(t.src.id) && ymOf(t.date, data) === ym);
   // a rule whose final term was logged this month still counts as part of this month
   const pending = active.filter(r => !loggedIn(data, r.id, ym));
   return {
@@ -1500,7 +1551,7 @@ function syncGoalReached(g, today) {
 // cash on hand minus what is still due by the end of this month (includes overdue plans)
 function computeAvailable(data, ym) {
   const cash = computeFreeCash(data);
-  const plans = sumBy(data.planned.filter(p => !p.paid && p.dueDate.slice(0, 7) <= ym), p => p.amount);
+  const plans = sumBy(data.planned.filter(p => !p.paid && ymOf(p.dueDate, data) <= ym), p => p.amount);
   const terms = computeRecurringSummary(data, ym).pending;
   const goals = totalSaved(data);
   return { cash, plans, terms, goals, available: Math.round((cash - plans - terms) * 100) / 100 };   // goals already left cash, don't deduct twice
@@ -1636,6 +1687,7 @@ function paintAppearance() {
   if (day) root.dataset.mode = "day"; else delete root.dataset.mode;
   document.querySelector('meta[name="theme-color"]').content = day ? "#F5EFE4" : "#000000";
   document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content = day ? "default" : "black-translucent";
+  queueManifest();
   document.querySelectorAll("#modePicker button").forEach(b => { const on = b.dataset.modeOpt === currentMode; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on); });
   $("modeNote").textContent = currentMode === "auto" ? `Follows your phone · now ${day ? "Day" : "Dark"}` : "";
   if (pieSig) renderLedgerPie();                                   // slice colours depend on mode + colour
@@ -1863,7 +1915,7 @@ const ZH_D = {
   "Amount needed":"需要金额","Enter an amount first, then tap Save as preset.":"请先输入金额，再点「存为快捷项」。","Preset limit":"快捷项已达上限","You can keep up to 16 presets. Remove one in Manage first.":"最多可保存 16 个快捷项，请先在「管理」中移除一个。",
   "Food & Beverage":"餐饮","Bills & Utilities":"账单与水电","Transportation":"交通","Travel":"旅行","Gifts & Occasions":"礼物与节庆","Personal Care":"个人护理","Entertainment":"娱乐","Professional Services":"专业服务","Shopping & Gear":"购物与装备",
   "Health & Wellness":"健康与保健","Petrol & Parking":"汽油与停车","Others":"其他","Salary":"薪资","Commission & Bonus":"佣金与奖金","Claim Reimbursement":"报销","Side Hustle":"副业","Other Income":"其他收入",
-  "Custom multiplier":"自定义倍数","Food":"餐饮","Bills":"账单","Transport":"交通","Gifts":"礼物","Care":"护理","Fun":"娱乐","Services":"服务","Shopping":"购物","Health":"健康","Bonus":"奖金","Claim":"报销","Side job":"副业","Other":"其他"
+  "Custom multiplier":"自定义倍数","Payday Cycle":"出粮日账期","Start each month on payday instead of the 1st":"以出粮日作为每月起点，而不是 1 号","Payday":"出粮日","Install app":"安装应用","Add Ledger to your home screen or desktop":"把 Ledger 添加到主屏幕或桌面","Installed":"已安装","Food":"餐饮","Bills":"账单","Transport":"交通","Gifts":"礼物","Care":"护理","Fun":"娱乐","Services":"服务","Shopping":"购物","Health":"健康","Bonus":"奖金","Claim":"报销","Side job":"副业","Other":"其他"
 };
 const ZH_A = "([−+\\-]?\\s?RM[\\s\\u00a0]?[−+\\-]?[\\d,]*\\.?\\d+[kMB]?)";
 const zr = (s, rep) => [new RegExp(s.replace(/\{A\}/g, ZH_A)), rep];
@@ -2115,7 +2167,7 @@ function renderSpark(daily) {     // mini bar chart of daily spending for the se
   const el = $("dashSpark"), max = Math.max(0, ...daily);
   if (!max) { el.innerHTML = `<div class="empty">No spending recorded for ${fmtYM(selectedMonth)}.</div>`; return; }
   const n = daily.length, W = 300, H = 44, gap = 2, bw = (W - gap * (n - 1)) / n;
-  const todayD = selectedMonth === currentYM() ? new Date().getDate() : -1;
+  const todayD = selectedMonth === currentYM() ? dayDiff(todayISO(), periodBounds(selectedMonth, state).start) + 1 : -1;
   const bars = daily.map((v, i) => {
     const h = v > 0 ? Math.max(3, v / max * (H - 4)) : 2, cls = v === max ? "sp-max" : (i + 1 === todayD ? "sp-today" : (v > 0 ? "sp-on" : "sp-off"));
     return `<rect class="${cls}" x="${(i * (bw + gap)).toFixed(2)}" y="${(H - h).toFixed(2)}" width="${bw.toFixed(2)}" height="${h.toFixed(2)}" rx="1.5"/>`;
@@ -2183,8 +2235,8 @@ function dueHint(due, today) {
 
 function renderMonthSelect() {
   const months = new Set([currentYM(), selectedMonth]);
-  state.transactions.forEach(t => { if (t.date) months.add(t.date.slice(0, 7)); });
-  state.planned.forEach(p => { if (p.dueDate) months.add(p.dueDate.slice(0, 7)); });
+  state.transactions.forEach(t => { if (t.date) months.add(ymOf(t.date, state)); });
+  state.planned.forEach(p => { if (p.dueDate) months.add(ymOf(p.dueDate, state)); });
   $("monthSelect").innerHTML = Array.from(months).sort().reverse().map(m => `<option value="${m}" ${m === selectedMonth ? "selected" : ""}>${fmtYM(m)}</option>`).join("");
 }
 function updateLogPreview() {
@@ -2228,10 +2280,10 @@ function renderDashboard() {
   setMoney("dashIncome", m.income);
   $("dashNet").className = "stat-val " + (m.net >= 0 ? "green" : "red");
   setMoney("dashNet", m.net);
-  const [yy, mo] = selectedMonth.split("-").map(Number), dim = new Date(yy, mo, 0).getDate(), daily = new Array(dim).fill(0);
+  const pb = periodBounds(selectedMonth, state), dim = pb.days, daily = new Array(dim).fill(0);
   for (const t of state.transactions) {
-    if (t.type !== "expense" || (t.date || "").slice(0, 7) !== selectedMonth) continue;
-    const d = parseInt(t.date.slice(8, 10), 10); if (d >= 1 && d <= dim) daily[d - 1] += Number(t.amount) || 0;
+    if (t.type !== "expense" || ymOf(t.date, state) !== selectedMonth) continue;
+    const i = dayDiff(t.date, pb.start); if (i >= 0 && i < dim) daily[i] += Number(t.amount) || 0;
   }
   renderSpark(daily);
 
@@ -2239,7 +2291,7 @@ function renderDashboard() {
   if (!budget) $("dashBudget").innerHTML = "";
   else {
     const left = Math.round((budget - m.expense) * 100) / 100, used = m.expense / budget * 100;
-    const daysLeft = dim - new Date().getDate() + 1;
+    const daysLeft = Math.max(1, dayDiff(pb.end, todayISO()) + 1);
     $("dashBudget").innerHTML = `<div class="budget">
       <div class="line"><span>Budget ${formatRM(budget)} · ${used.toFixed(0)}% used</span><b class="${left < 0 ? "red" : ""}">${left < 0 ? `Over ${formatRM(-left)}` : `${formatRM(left)} left`}</b></div>
       <div class="progress-track"><div class="progress-fill${left < 0 ? " over" : ""}" style="width:${Math.min(100, used).toFixed(2)}%"></div></div>
@@ -2257,7 +2309,7 @@ function renderDashboard() {
   }
 
   const badge = $("momBadge"), pct = m.momPct, pm = prevYM(selectedMonth), pmName = fmtYM(pm);
-  const hasPrev = state.transactions.some(t => t.type === "expense" && (t.date || "").slice(0, 7) === pm);
+  const hasPrev = state.transactions.some(t => t.type === "expense" && ymOf(t.date, state) === pm);
   if (!hasPrev) { badge.className = "mom-badge mom-flat"; badge.textContent = `No spending in ${pmName} to compare`; }
   else if (pct > 0) { badge.className = "mom-badge mom-up"; badge.textContent = `▲ +${fmtPct(pct)}% vs ${pmName}`; }
   else if (pct < 0) { badge.className = "mom-badge mom-down"; badge.textContent = `▼ ${fmtPct(pct)}% vs ${pmName}`; }
@@ -2387,7 +2439,7 @@ function renderLedgerPie() {      // expenses by category for the chosen period 
   const el = $("ledgerPie"), by = {};
   let total = 0;
   for (const t of state.transactions) {
-    if (t.type !== "expense" || (!ledgerAll && (t.date || "").slice(0, 7) !== selectedMonth)) continue;
+    if (t.type !== "expense" || (!ledgerAll && ymOf(t.date, state) !== selectedMonth)) continue;
     const a = Number(t.amount) || 0; if (a <= 0) continue;
     by[t.category] = (by[t.category] || 0) + a; total += a;
   }
@@ -2486,13 +2538,25 @@ function renderAll() {
   saveState();
   $("initialFundInput").value = Number(state.initialFund || 0).toFixed(2);
   $("budgetInput").value = Number(state.budget || 0).toFixed(2);
-  renderMonthSelect(); renderDashboard(); renderLedger(); renderRecurring(); renderPresets(); renderBackupStatus(); renderName(); renderGoals(); renderWishes(); updateLogPreview();
+  renderMonthSelect(); renderDashboard(); renderLedger(); renderRecurring(); renderPresets(); renderBackupStatus(); renderName(); renderGoals(); renderWishes(); updateLogPreview(); renderPaydaySettings();
   const baseUrl = window.location.href.split("#")[0].split("?")[0];
   $("shortcutUrlBox").textContent = `${baseUrl}?type=expense&amount=18.50&category=Food%20%26%20Beverage&note=Lunch&work=0`;
 }
 
 /* ---------- Actions ---------- */
 function openSettings() { $("nameInput").value = state.name; $("initialFundInput").value = Number(state.initialFund || 0).toFixed(2); $("budgetInput").value = Number(state.budget || 0).toFixed(2); $("settingsModal").classList.add("open"); }
+function renderPaydaySettings() {
+  const on = state.paydayEnabled === true;
+  $("paydayToggle").checked = on; $("paydayRow").classList.toggle("hidden", !on);
+  const sel = $("paydayDay");
+  sel.innerHTML = Array.from({ length: 28 }, (_, i) => `<option value="${i + 1}">${tr(`Day ${i + 1}`, `${i + 1} 号`)}</option>`).join("");
+  sel.value = String(cleanPayday(state.paydayDay));
+  if (on) { const ym = currentYM(), pb = periodBounds(ym, state); $("paydayNote").textContent = tr(`Current cycle: ${fmtD(pb.start)} – ${fmtD(pb.end)} (${fmtYM(ym)})`, `当前账期：${fmtD(pb.start)} – ${fmtD(pb.end)}（${fmtYM(ym)}）`); }
+}
+function setPayday(on, day) {
+  state.paydayEnabled = !!on; state.paydayDay = cleanPayday(day); selectedMonth = currentYM(); renderAll();
+  toast(state.paydayEnabled ? tr(`Payday cycle on · starts on day ${state.paydayDay}`, `出粮日账期已开启 · 每月 ${state.paydayDay} 号起算`) : tr("Payday cycle off", "出粮日账期已关闭"));
+}
 function openSettingsAndFocusFund() { openSettings(); setTimeout(() => openCalc($("initialFundInput")), 80); }
 function commitInitialFund() {
   const v = parseFloat($("initialFundInput").value);
@@ -2629,6 +2693,9 @@ function runSelfTest() {
   t(pr.updatedPlanned.paid === true && pr.createdTx.amount === 183, "Planned outlay marks paid & creates expense");
   t(computeTotalCash({ initialFund: 1000, transactions: [{ type: "income", amount: 500 }, { type: "expense", amount: 200 }] }) === 1300, "Initial fund + income - expense = total cash");
   t(/^\d{4}-\d{2}-\d{2}$/.test(todayISO()) && prevYM("2026-01") === "2025-12", "Local date format & year rollover");
+  const pc = { paydayEnabled: true, paydayDay: 25 }, pb = periodBounds("2026-12", pc);
+  t(ymOf("2026-11-24", pc) === "2026-11" && ymOf("2026-11-25", pc) === "2026-12" && ymOf("2026-12-24", pc) === "2026-12" && ymOf("2026-12-25", pc) === "2027-01" && ymOf("2026-12-25", { paydayEnabled: false, paydayDay: 25 }) === "2026-12", "Payday cycle: 25th starts next month, off = calendar month");
+  t(pb.start === "2026-11-25" && pb.end === "2026-12-24" && pb.days === 30, "Payday cycle bounds");
   t(buildCsv([{ id: "1", type: "expense", amount: 1, category: "A", date: "2026-01-01", note: 'a"b', work: true }]).includes('"a""b"'), "CSV escapes quotes");
   t(normalizeState(null) === null && normalizeState({}) === null && normalizeState([]) === null, "Import rejects non-backup files");
   const nz = normalizeState({ transactions: [{ id: 'a"><b', type: "expense", amount: 5, date: "2026-01-02", category: "X" }, { type: "bad" }] });
@@ -2801,7 +2868,7 @@ $("txForm").addEventListener("submit", (e) => {
   if (!Number.isFinite(amount) || amount <= 0) { toast("Enter an amount first"); return; }
   const type = $("txType").value, date = $("txDate").value || todayISO();
   state.transactions.push({ id: uid("tx"), type, amount, category: $("txCategory").value, date, note: $("txNote").value.trim(), work: type === "expense" && $("txWork").checked });
-  selectedMonth = date.slice(0, 7);
+  selectedMonth = ymOf(date, state);
   e.target.reset(); $("txDate").value = todayISO(); renderCategoriesForType(); renderAll(); switchTab("dashboard"); toast(`Saved · ${formatRM(amount)}`); playSound(type === "income" ? "income" : "save");
 });
 
@@ -2814,7 +2881,7 @@ $("editTxForm").addEventListener("submit", (e) => {
   const idx = state.transactions.findIndex(t => t.id === $("editTxId").value); if (idx === -1) return;
   const type = $("editTxType").value, date = $("editTxDate").value || todayISO();
   state.transactions[idx] = { ...state.transactions[idx], type, amount, category: $("editTxCategory").value, date, note: $("editTxNote").value.trim(), work: type === "expense" && $("editTxWork").checked };
-  selectedMonth = date.slice(0, 7);
+  selectedMonth = ymOf(date, state);
   $("editTxModal").classList.remove("open"); renderAll();
 });
 
@@ -2854,6 +2921,8 @@ $("plannedForm").addEventListener("submit", (e) => {
 
 $("closeSettingsModal").addEventListener("click", () => $("settingsModal").classList.remove("open"));
 $("saveInitialFundBtn").addEventListener("click", commitInitialFund);
+$("paydayToggle").addEventListener("change", (e) => setPayday(e.target.checked, $("paydayDay").value));
+$("paydayDay").addEventListener("change", () => setPayday($("paydayToggle").checked, $("paydayDay").value));
 $("runSelfTestBtn").addEventListener("click", runSelfTest);
 $("saveIconBtn").addEventListener("click", () => {
   const url = drawIcon(512); if (!url) return;
@@ -2961,6 +3030,12 @@ renderCategoriesForType();
 renderAll();
 initNavReels();
 placeNavPill();
+$("installAppBtn").addEventListener("click", async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  try { await deferredInstall.userChoice; } catch {}
+  deferredInstall = null; renderInstallRow();
+});
 $("soundToggle").checked = soundOn;
 $("soundToggle").addEventListener("change", (e) => {
   soundOn = e.target.checked; writeKey(SOUND_KEY, soundOn ? "on" : "off");
