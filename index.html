@@ -11,6 +11,7 @@
 <title>Ledger · RM</title>
 <link id="faviconPng" rel="icon" type="image/png" sizes="180x180" href="" />
 <link id="appleTouchIconPng" rel="apple-touch-icon" sizes="180x180" href="" />
+<link rel="manifest" href="manifest.webmanifest" />
 <script>try{var d=document.documentElement,t=localStorage.getItem("ledger_theme"),m=localStorage.getItem("ledger_mode");if(t==="day"){m=m||"day";t="lime"}if(t==="ocean"||t==="amber"||t==="aqua")d.dataset.theme=t;if(m==="day"||(m!=="dark"&&matchMedia("(prefers-color-scheme: light)").matches)){d.dataset.mode="day";document.querySelector('meta[name="theme-color"]').content="#F5EFE4";document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content="default"}}catch(e){}</script>
 <style>
 /* ===== CALM LEDGER · GLASS · 80% base (black / cream) · 10% accent glow · 10% companion glow
@@ -1111,7 +1112,13 @@ function applyPngAppIcons() {
 
 /* ---------- PWA: manifest built at runtime (follows theme + mode), optional sw.js, install button ---------- */
 let manifestTimer = 0, deferredInstall = null;
-function mountManifest() {
+let staticManifest = null;      // true when manifest.webmanifest is hosted next to index.html (needed for Android WebAPK install)
+async function hasStaticManifest() {
+  if (staticManifest === null) { try { staticManifest = /^https?:$/.test(location.protocol) && (await fetch("manifest.webmanifest", { cache: "no-store" })).ok; } catch { staticManifest = false; } }
+  return staticManifest;
+}
+async function mountManifest() {
+  if (await hasStaticManifest()) return;           // a real file beats a blob: Chrome Android can't build a home-screen app from a blob manifest
   const i192 = drawIcon(192), i512 = drawIcon(512); if (!i192 || !i512) return;
   const base = location.href.split("#")[0].split("?")[0], color = document.querySelector('meta[name="theme-color"]').content;
   const manifest = {
