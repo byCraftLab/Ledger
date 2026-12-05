@@ -463,22 +463,24 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
 .pie-card{display:flex;gap:20px;align-items:center;justify-content:center;margin:12px 0;padding:16px}
 .pie-wrap{position:relative;width:148px;height:148px;flex-shrink:0}
 .pie-wrap svg{display:block;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-.pie-track{fill:none;stroke:var(--sec-2);stroke-width:4.6}
-.pie-seg{fill:none;stroke-width:4.6;cursor:pointer;transition:opacity .3s ease,stroke-width .3s cubic-bezier(.3,1.4,.5,1)}
+.pie-track{fill:none;stroke:var(--sec-2);stroke-width:5.4}
+.pie-disc{fill:var(--sec-1)}
+.pie-seg{fill:none;stroke-width:5.4;cursor:pointer;transition:opacity .3s ease,stroke-width .3s cubic-bezier(.3,1.4,.5,1),filter .3s ease}
+@media(hover:hover){.pie-seg:hover{stroke-width:6.2}}
 .pie-seg.dim{opacity:.2}
-.pie-seg.sel{stroke-width:5.8}
+.pie-seg.sel{stroke-width:6.8;filter:drop-shadow(0 0 1.6px var(--pc))}
 .pie-sweep{stroke-dashoffset:100;animation:pieSweep 1s cubic-bezier(.22,1,.36,1) .12s forwards}
 @keyframes pieSweep{to{stroke-dashoffset:0}}
 .pie-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 20px;text-align:center;pointer-events:none}
 .pie-mid span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--text-muted)}
 .pie-mid b{white-space:nowrap;font-size:15px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
 .pie-leg{flex:1 1 auto;min-width:0;max-width:280px;display:grid;gap:2px}
-.pie-leg button{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:1px;width:100%;min-width:0;padding:7px 8px;border:0;border-radius:11px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .25s,opacity .25s;animation:pieRow .5s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i) * 55ms + 160ms)}
+.pie-leg button{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;column-gap:11px;row-gap:1px;width:100%;min-width:0;padding:7px 8px;border:0;border-radius:11px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .25s,opacity .25s;animation:pieRow .5s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i) * 55ms + 160ms)}
 @keyframes pieRow{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .pie-leg button:active{background:var(--sec-1)}
 .pie-leg button.on{background:var(--accent-soft)}
 .pie-leg button.dim{opacity:.45}
-.pie-leg i{grid-row:1;width:8px;height:8px;border-radius:50%}
+.pie-leg i{grid-row:1;width:10px;height:10px;border-radius:3.5px;box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 20%,transparent)}
 .pie-leg em{grid-column:2/-1;grid-row:1;font-style:normal;font-size:13px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pie-leg .pp{grid-column:3;grid-row:2;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
 .pie-leg small{grid-column:2;grid-row:2;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--text-muted);font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -2400,11 +2402,13 @@ function dayPieColor(i) {          // slice 0 is the accent; the rest come from 
   const k = i - 1, base = far[(k * step) % L][1];
   return k >= L ? `color-mix(in srgb, ${base} 72%, #fff)` : base;
 }
-function pieColor(cat, i, n) {    // biggest slice = theme accent, the rest = soft tones of equal weight, "Others" = neutral
+// every category keeps its own colour in every month; the palette rotates with the theme colour and mode only sets softness; "Others" stays neutral
+const PIE_HUE = { "Food & Beverage": 18, "Bills & Utilities": 222, "Transportation": 152, "Travel": 196, "Gifts & Occasions": 338, "Personal Care": 296, "Entertainment": 262, "Professional Services": 46, "Shopping & Gear": 78, "Health & Wellness": 118 };
+function pieColor(cat) {
   if (cat === "Others") return isDay() ? "#A39785" : "#7d8574";
-  if (i === 0) return "var(--accent)";
-  if (isDay()) return dayPieColor(i);
-  return `hsl(${Math.round((accentHue() + i * Math.min(70, 330 / n)) % 360)} 58% 66%)`;
+  let h = PIE_HUE[cat]; if (h === undefined) { h = 0; for (const ch of String(cat)) h = (h * 31 + ch.charCodeAt(0)) % 360; }   // custom categories: stable hue from the name
+  h = (h + Math.round(accentHue() - 88) + 360) % 360;                    // whole palette rotates with the theme colour (Lime = 88° = the base hues above)
+  return isDay() ? `hsl(${h} 38% 52%)` : `hsl(${h} 64% 67%)`;
 }
 let _pieCtx;
 const compactRM = (v) => { const a = Math.abs(v); return a >= 1e9 ? `RM ${(v / 1e9).toFixed(2)}B` : a >= 1e6 ? `RM ${(v / 1e6).toFixed(2)}M` : a >= 1e5 ? `RM ${(v / 1e3).toFixed(1)}k` : a >= 1e4 ? `RM ${(v / 1e3).toFixed(2)}k` : formatRM(v); };
@@ -2457,15 +2461,15 @@ function renderLedgerPie() {      // expenses by category for the chosen period 
   const sig = (ledgerAll ? "all" : selectedMonth) + "|" + rows.map(r => r[0] + ":" + r[1].toFixed(2)).join(",") + "|" + accentHue().toFixed(0) + (isDay() ? "d" : "n");
   if (sig === pieSig && el.querySelector(".pie-seg")) { syncPie(false); return; }   // same data: just update selection
   pieSig = sig;
-  const n = rows.length, cols = rows.map(([c], i) => pieColor(c, i, n));
+  const n = rows.length, cols = rows.map(([c]) => pieColor(c));
   let acc = 0;
   const segs = rows.map(([cat, amt], i) => {
-    const pct = amt / total * 100, g = n > 1 ? Math.min(1.1, pct * .5) : 0, len = Math.max(.01, pct - g);
-    const c = `<circle class="pie-seg" data-pie="${escapeHtml(cat)}" cx="21" cy="21" r="15.9155" style="stroke:${cols[i]}" stroke-dasharray="${len.toFixed(3)} ${(100 - len).toFixed(3)}" stroke-dashoffset="${(-(acc + g / 2)).toFixed(3)}"><title>${escapeHtml(cat)}</title></circle>`;
+    const pct = amt / total * 100, g = n > 1 ? Math.min(.9, pct * .5) : 0, len = Math.max(.01, pct - g);
+    const c = `<circle class="pie-seg" data-pie="${escapeHtml(cat)}" cx="21" cy="21" r="15.9155" style="stroke:${cols[i]};--pc:${cols[i]}" stroke-dasharray="${len.toFixed(3)} ${(100 - len).toFixed(3)}" stroke-dashoffset="${(-(acc + g / 2)).toFixed(3)}"><title>${escapeHtml(cat)}</title></circle>`;
     acc += pct; return c;
   }).join("");
-  const legend = rows.map(([cat, amt], i) => `<button type="button" data-pie="${escapeHtml(cat)}" style="--i:${i}"><i style="background:${cols[i]}"></i><em>${escapeHtml(cat)}</em><span class="pp">${(amt / total * 100).toFixed(1)}%</span><small>${formatRM(amt)}</small></button>`).join("");
-  el.innerHTML = `<div class="card pie-card"><div class="pie-wrap"><svg viewBox="0 0 42 42" role="img" aria-label="Expenses by category"><defs><mask id="pieMask" maskUnits="userSpaceOnUse" x="0" y="0" width="42" height="42"><circle class="pie-sweep" cx="21" cy="21" r="15.9155" pathLength="100" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="100 100"/></mask></defs><circle class="pie-track" cx="21" cy="21" r="15.9155"/><g mask="url(#pieMask)">${segs}</g></svg><div class="pie-mid"><span id="pieLabel"></span><b id="pieTotal"></b></div></div><div class="pie-leg">${legend}</div></div>`;
+  const legend = rows.map(([cat, amt], i) => `<button type="button" data-pie="${escapeHtml(cat)}" style="--i:${i}"><i style="background:${cols[i]};--pc:${cols[i]}"></i><em>${escapeHtml(cat)}</em><span class="pp">${(amt / total * 100).toFixed(1)}%</span><small>${formatRM(amt)}</small></button>`).join("");
+  el.innerHTML = `<div class="card pie-card"><div class="pie-wrap"><svg viewBox="0 0 42 42" role="img" aria-label="Expenses by category"><defs><mask id="pieMask" maskUnits="userSpaceOnUse" x="0" y="0" width="42" height="42"><circle class="pie-sweep" cx="21" cy="21" r="15.9155" pathLength="100" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="100 100"/></mask></defs><circle class="pie-disc" cx="21" cy="21" r="12.9"/><circle class="pie-track" cx="21" cy="21" r="15.9155"/><g mask="url(#pieMask)">${segs}</g></svg><div class="pie-mid"><span id="pieLabel"></span><b id="pieTotal"></b></div></div><div class="pie-leg">${legend}</div></div>`;
   syncPie(true);
 }
 function renderLedger() {
