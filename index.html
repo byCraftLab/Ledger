@@ -768,6 +768,15 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
 .fguide{margin:2px 0 14px;padding:10px 14px;border-radius:999px;text-align:center;font-size:12.5px;color:var(--text-muted);border:1px dashed var(--border-strong)}
 .fguide.on{color:var(--accent);background:var(--accent-soft);border-color:var(--accent-line);font-weight:650}
 #tab-flow .due{padding:2px 8px 10px}
+.fsrc.ew .frow:nth-child(3){grid-column:auto}
+#logModal [data-seg=txAcct]{flex-wrap:wrap}
+#logModal [data-seg=txAcct] button{flex:1 0 30%}
+.fcardin{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.bottom-nav,:root[data-mode="day"] .bottom-nav{border:0}
+.wrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px}
+#tab-flow .fhead h2{margin-right:auto}
+.fcardin>.frow{background:var(--sec-1);margin-bottom:8px;min-height:64px}
+.fcardin>.frow b{margin-left:auto}
 </style>
 </head>
 <body>
@@ -1339,6 +1348,13 @@ const cleanName = (v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().
 function validDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || "")); }
 function cleanId(s) { return String(s ?? "").replace(/[^\w-]/g, "_").slice(0, 60); }
 
+const EWALLETS = {}, EW = [];   // 全部钱包名称 / 启用中的钱包
+const isEW = (k) => /^ew_\w+$/.test(k);
+const walletName = (v) => String(v || "").replace(/[<>&"`]/g, "").trim().slice(0, 20);
+function cleanWallets(list) {
+  if (!Array.isArray(list)) return [["ew_tng", "Touch 'n Go"], ["ew_grab", "GrabPay"], ["ew_shopee", "ShopeePay"], ["ew_boost", "Boost"]].map(([id, name], i) => ({ id, name, off: i > 0 }));
+  return list.filter(w => w && isEW(w.id) && walletName(w.name)).map(w => ({ id: w.id, name: walletName(w.name), off: Boolean(w.off) }));
+}
 const ACCTS = ["bank", "cash", "cc_curr", "cc_next"];
 const MOVE_FROM = ["bank", "cash", "boss", "cc_curr", "claim"], MOVE_TO = ["bank", "cash", "boss", "cc_curr", "cc_next"];
 const isMove = (t) => t.type === "transfer" || t.type === "repayment";
@@ -1348,9 +1364,10 @@ function balancesOf(data) {          // signed assets: card debt is negative; th
   const a = cleanAccounts(data.accounts), cards = {};
   for (const c of a.cards) cards[c.id] = { cc_curr: -c.cc_curr, cc_next: -c.cc_next };
   const b = { bank: Math.max(0, Number(data.initialFund) || 0) - a.cash.opening, cash: a.cash.opening, boss: 0 };
+  for (const w of a.wallets) b[w.id] = 0;
   for (const t of data.transactions || []) {
     const v = Number(t.amount) || 0, card = cards[t.card] || cards[a.cards[0].id];
-    const add = (k, n) => { if (k.startsWith("cc_")) card[k] += n; else b[k] += n; };
+    const add = (k, n) => { if (k.startsWith("cc_")) card[k] += n; else b[k] = (b[k] || 0) + n; };
     if (isMove(t)) { if (t.from !== "claim") add(t.from, -v); add(t.to, v); }
     else add(t.acct || "bank", t.type === "income" ? v : -v);
   }
@@ -1394,13 +1411,13 @@ function cleanAccounts(a) {
   const day = (v) => { const d = Math.round(Number(v)); return d >= 1 && d <= 31 ? d : 20; }, seen = new Set();
   let cards = (Array.isArray(x.cards) ? x.cards : []).filter(c => c && typeof c === "object").map(c => ({ id: cleanId(c.id), name: cleanName(c.name) || "Card", statementDay: day(c.statementDay), dueDay: dueDayOf(c.dueDay), rolled: /^\d{4}-\d{2}$/.test(c.rolled) ? c.rolled : "", cc_curr: num(c.cc_curr), cc_next: num(c.cc_next) })).filter(c => c.id && !seen.has(c.id) && seen.add(c.id));
   if (!cards.length) cards = [{ id: "c1", name: "Card 1", statementDay: day(x.statementDay), dueDay: 0, cc_curr: num(x.cc_curr && x.cc_curr.opening), cc_next: num(x.cc_next && x.cc_next.opening) }];
-  return { cash: { opening: num(x.cash && x.cash.opening) }, cards };
+  return { cash: { opening: num(x.cash && x.cash.opening) }, cards, wallets: cleanWallets(x.wallets) };
 }
 // "bank" | "cash" | "card:<id>"; anything unknown falls back to bank
-const cleanPay = (v, accounts) => (v === "cash" || accounts.cards.some(c => "card:" + c.id === v) ? v : "bank");
+const cleanPay = (v, accounts) => (v === "cash" || isEW(v) || accounts.cards.some(c => "card:" + c.id === v) ? v : "bank");
 function payFields(pay, date, accounts) {
   const c = accounts && accounts.cards.find(x => "card:" + x.id === pay);
-  return c ? { acct: cardBucket(date, c.statementDay, todayISO()), card: c.id } : { acct: pay === "cash" ? "cash" : "bank" };
+  return c ? { acct: cardBucket(date, c.statementDay, todayISO()), card: c.id } : { acct: pay === "cash" || isEW(pay) ? pay : "bank" };
 }
 function normalizeState(d) {
   if (!d || typeof d !== "object" || !Array.isArray(d.transactions)) return null;
@@ -1415,7 +1432,7 @@ function normalizeState(d) {
   for (const t of d.transactions) {
     const amount = t ? numPos(t.amount) : null;
     if (t && isMove(t)) {
-      if (amount === null || !validDate(t.date) || !MOVE_FROM.includes(t.from) || !MOVE_TO.includes(t.to) || t.from === t.to || (t.from === "claim" && !t.claimId)) { skipped++; continue; }
+      if (amount === null || !validDate(t.date) || !(MOVE_FROM.includes(t.from) || isEW(t.from)) || !(MOVE_TO.includes(t.to) || isEW(t.to)) || t.from === t.to || (t.from === "claim" && !t.claimId)) { skipped++; continue; }
       const m = { id: txId(t.id, "tx"), type: t.type, amount, from: t.from, to: t.to, category: str(t.category, "Transfer"), date: t.date, note: typeof t.note === "string" ? t.note.slice(0, 200) : "", work: false };
       if (m.from.startsWith("cc_") || m.to.startsWith("cc_")) m.card = cardId(t.card);
       if (t.claimId) m.claimId = cleanId(t.claimId);
@@ -1424,7 +1441,7 @@ function normalizeState(d) {
     if (!t || (t.type !== "income" && t.type !== "expense") || amount === null || !validDate(t.date)) { skipped++; continue; }
     const o = { id: txId(t.id, "tx"), type: t.type, amount, category: str(t.category, t.type === "income" ? "Other Income" : "Others"), date: t.date, note: typeof t.note === "string" ? t.note.slice(0, 200) : "", work: t.type === "expense" && Boolean(t.work) };
     if (t.src && (t.src.k === "p" || t.src.k === "r" || t.src.k === "w") && t.src.id) o.src = { k: t.src.k, id: cleanId(t.src.id) };
-    if (ACCTS.includes(t.acct)) { o.acct = t.acct; if (t.acct.startsWith("cc_")) o.card = cardId(t.card); }
+    if (ACCTS.includes(t.acct) || isEW(t.acct)) { o.acct = t.acct; if (t.acct.startsWith("cc_")) o.card = cardId(t.card); }
     if (o.type === "expense" && (t.claimStatus === "pending" || t.claimStatus === "settled")) o.claimStatus = "pending";
     transactions.push(o);
   }
@@ -2795,7 +2812,53 @@ function renderRecurring() {
   }).join("");
 }
 
+function syncWallets() {
+  const list = (state.accounts.wallets = cleanWallets(state.accounts.wallets));
+  EW.length = 0; for (const k in EWALLETS) delete EWALLETS[k];
+  for (const w of list) { EWALLETS[w.id] = w.name; if (!w.off) EW.push(w.id); }
+  const seg = document.querySelector('[data-seg="txAcct"]'), sel = $("txAcct"), cur = sel.value;
+  seg.querySelectorAll('[data-v^="ew_"]').forEach(x => x.remove());
+  [sel, $("editTxAcct")].forEach(el => el.querySelectorAll('option[value^="ew_"]').forEach(o => o.remove()));
+  for (const w of list) {
+    $("editTxAcct").add(new Option(w.name, w.id));
+    if (w.off) continue;
+    sel.add(new Option(w.name, w.id));
+    const btn = document.createElement("button"); btn.type = "button"; btn.dataset.v = w.id; btn.textContent = w.name;
+    btn.addEventListener("click", () => { if (sel.value !== w.id) { sel.value = w.id; sel.dispatchEvent(new Event("change")); buzz(6); } });
+    seg.appendChild(btn);
+  }
+  sel.value = [...sel.options].some(o => o.value === cur) ? cur : "bank"; syncSeg("txAcct");
+}
+function openWallets() {
+  let m = $("walletModal");
+  if (!m) {
+    m = document.createElement("div"); m.className = "modal-backdrop"; m.id = "walletModal";
+    m.innerHTML = `<div class="sheet"><div class="section-title"><span>eWallet</span><button type="button" class="btn btn-sm close" aria-label="Close">✕</button></div><div id="walletRows"></div><form class="inline"><input id="walletNew" maxlength="20" placeholder="${tr("New eWallet name", "新钱包名称")}" /><button type="submit" class="btn btn-tint btn-sm">${tr("Add", "添加")}</button></form></div>`;
+    document.body.appendChild(m);
+    m.querySelector(".close").addEventListener("click", () => m.classList.remove("open"));
+    m.querySelector("form").addEventListener("submit", (e) => {
+      e.preventDefault(); const name = walletName($("walletNew").value); if (!name) return;
+      const list = state.accounts.wallets, old = list.find(w => w.name.toLowerCase() === name.toLowerCase());
+      if (old) old.off = false; else list.push({ id: "ew_" + Date.now().toString(36), name, off: false });
+      $("walletNew").value = ""; renderAll(); openWallets();
+    });
+  }
+  const box = $("walletRows"); box.innerHTML = "";
+  for (const w of state.accounts.wallets.filter(x => !x.off)) {
+    const r = document.createElement("div"); r.className = "wrow";
+    r.innerHTML = `<span>${w.name}</span><button type="button" class="btn btn-danger-ghost btn-sm">${tr("Delete", "删除")}</button>`;
+    r.querySelector("button").addEventListener("click", () => {
+      if (balancesOf(state)[w.id]) return toast(tr("Move the money out first", "请先把余额转走"));
+      if ([...(state.recurring || []), ...(state.planned || [])].some(x => x.pay === w.id)) return toast(tr("A plan or term still pays with it", "还有账单用这个钱包付款"));
+      w.off = true; renderAll(); openWallets();
+    });
+    box.appendChild(r);
+  }
+  m.classList.add("open");
+}
+$("flowDesk").addEventListener("click", (e) => { if (e.target.closest("[data-wallets]")) openWallets(); });
 function renderAll() {
+  syncWallets();
   const rolled = autoRoll(state, todayISO());
   if (rolled.length) setTimeout(() => toast(tr("New month: card bills moved to current", "新月份：卡账已转入本期")), 900);
   saveState();
@@ -2807,10 +2870,10 @@ function renderAll() {
 }
 
 /* ---------- Flow: sorting desk ---------- */
-const acctName = (k) => ({ bank: tr("Bank", "银行"), cash: tr("Cash", "现金"), boss: tr("Boss cash", "老板返款"), claim: tr("Claim", "垫资"), cc_curr: tr("Card · current", "信用卡本期"), cc_next: tr("Card · next", "信用卡下期") }[k] || k);
+const acctName = (k) => ({ bank: tr("Bank", "银行"), cash: tr("Cash", "现金"), boss: tr("Boss cash", "老板返款"), claim: tr("Claim", "垫资"), cc_curr: tr("Card · current", "信用卡本期"), cc_next: tr("Card · next", "信用卡下期"), ...EWALLETS }[k] || k);
 const cardOf = (id) => { const l = state.accounts.cards; return l.find(c => c.id === id) || l[0]; };
 const cardName = (id) => cardOf(id).name;
-const acctLabel = (k, card) => (String(k).startsWith("cc_") ? `${escapeHtml(cardName(card))} ${k === "cc_curr" ? tr("current", "本期") : tr("next", "下期")}` : acctName(k));
+const acctLabel = (k, card) => (k === "cc_all" ? `${escapeHtml(cardName(card))} ${tr("outstanding", "欠款总额")}` : String(k).startsWith("cc_") ? `${escapeHtml(cardName(card))} ${k === "cc_curr" ? tr("current", "本期") : tr("next", "下期")}` : acctName(k));
 const moveTitle = (t) => t.from === "claim" ? tr("Claim returned", "垫资返还") : t.from === "cc_curr" && t.to === "cc_next" ? tr("Statement rolled", "账单滚入本期") : t.type === "repayment" ? tr("Card repayment", "信用卡还款") : tr("Transfer", "转账");
 function breaksFlow(list) {          // would this change overdraw boss cash or overpay a card?
   const a = balancesOf(state), b = balancesOf({ ...state, transactions: list });
@@ -2831,11 +2894,13 @@ function renderFlow() {
   $("flowDesk").innerHTML = `<div class="card fnet"><span class="label-muted">${tr("Total after card dues", "扣除卡账后总现金")}</span><b class="${total < 0 ? "red" : ""}">${formatRM(total)}</b><div class="fsub"><span>${tr("Card to pay", "信用卡待还")}</span><strong>${formatRM(due)}</strong></div></div>
     <div class="card fcard"><div class="fhead"><h2>${tr("My money", "我的钱")}</h2><button type="button" class="btn btn-ghost btn-sm" data-act="set">${tr("Set cash", "设置现金")}</button></div><div class="fsrc">${["bank", "cash", ...(b.boss > 0 ? ["boss"] : [])].map(k => row(k, acctName(k), b[k], b[k] > 0)).join("")}</div></div>
     <p class="fguide${flowPick ? " on" : ""}" aria-live="polite">${flowPick ? tr("Now tap where it goes", "点一下目的地") : tr("Drag ⠿ to pay, or tap money then a target", "拖动 ⠿ 还款，或先点钱再点目标")}</p>
-    <div class="fhead"><h2>${tr("Card to pay", "信用卡待还")}</h2><button type="button" class="btn btn-tint btn-sm" data-act="card">${tr("+ Card", "+ 卡片")}</button></div>
-    ${state.accounts.cards.map(c => { const v = b.cards[c.id]; return `<div class="card fcard"><div class="fhead"><button type="button" class="cname" data-act="card" data-id="${c.id}">${escapeHtml(c.name)}</button><small class="label-muted">${tr(`Statement day ${c.statementDay}`, `账单日 ${c.statementDay} 号`)}</small></div>
+    <div class="card fcard"><div class="fhead"><h2>${tr("Account", "账户")}</h2><button type="button" class="btn btn-tint btn-sm" data-act="card">${tr("+ Card", "+ 卡片")}</button><button type="button" class="btn btn-ghost btn-sm" data-wallets>eWallet ✎</button></div>
+    <div class="fsrc ew">${state.accounts.wallets.filter(w => !w.off || b[w.id]).map(w => row(w.id, w.name, b[w.id], b[w.id] > 0)).join("")}</div>
+    ${state.accounts.cards.map(c => { const v = b.cards[c.id]; return `<div class="fcardin"><div class="fhead"><button type="button" class="cname" data-act="card" data-id="${c.id}">${escapeHtml(c.name)}</button><small class="label-muted">${tr(`Statement day ${c.statementDay}`, `账单日 ${c.statementDay} 号`)}</small></div>
       ${dueLine(c, -v.cc_curr)}
+      ${row(`cc_all|${c.id}`, tr("Outstanding", "欠款总额"), r2(-v.cc_curr - v.cc_next) || 0)}
       <div class="pair">${row(`cc_curr|${c.id}`, tr("Current", "本期"), r2(-v.cc_curr) || 0)}${row(`cc_next|${c.id}`, tr("Next", "下期"), r2(-v.cc_next) || 0)}</div>
-      ${v.cc_next < 0 ? `<button type="button" class="btn btn-text" data-act="roll" data-id="${c.id}">${tr("Roll next into current", "下期滚入本期")}</button>` : ""}</div>`; }).join("")}`;
+      ${v.cc_next < 0 ? `<button type="button" class="btn btn-text" data-act="roll" data-id="${c.id}">${tr("Roll next into current", "下期滚入本期")}</button>` : ""}</div>`; }).join("")}</div>`;
   pulseKey = "";
   const claims = state.transactions.filter(t => t.claimStatus === "pending");
   $("claimWrap").classList.toggle("hidden", !claims.length);
@@ -2847,18 +2912,25 @@ function dueLine(c, owed) {
   const left = paid ? tr("Nothing due", "无需还款") : n === 0 ? tr("Due today", "今天到期") : tr(`${n} ${n === 1 ? "day" : "days"} left`, `还有 ${n} 天`);
   return `<div class="due${!paid && n <= 5 ? " soon" : ""}"><span>${tr("Due", "还款日")} ${fmtD(date)}</span><b>${left}</b></div>`;
 }
-const validTarget = (from, to, b) => { const [k, id] = to.split("|"); return from !== k && k !== "boss" && (!id || b.cards[id][k] < 0); };
+const validTarget = (from, to, b) => { const [k, id] = to.split("|"); return from !== k && k !== "boss" && (!id || (k === "cc_all" ? b.cards[id].cc_curr + b.cards[id].cc_next : b.cards[id][k]) < -0.004); };
 function addMove(from, to, amount, extra) {
   const tx = { id: uid("tx"), type: to.startsWith("cc_") && from !== "cc_curr" ? "repayment" : "transfer", from, to, amount: r2(amount), category: "Transfer", date: todayISO(), note: "", work: false, ...extra };
   state.transactions.push(tx); pulseKey = tx.card ? `${from === "cc_curr" ? from : to}|${tx.card}` : to;
   renderAll(); buzz(18); playSound(from === "claim" ? "income" : tx.type === "repayment" ? "paid" : "save");
   toast(`${moveTitle(tx)} · ${formatRM(tx.amount)}`, () => undoEntry(tx.id));
 }
+// 还总欠款：先还本期，剩下的还下期；撤销时两笔一起撤
+function payOutstanding(from, card, amount) {
+  const first = r2(Math.min(amount, Math.max(0, -balancesOf(state).cards[card].cc_curr)));
+  const made = [["cc_curr", first], ["cc_next", r2(amount - first)]].filter(x => x[1] > 0).map(([to, v]) => ({ id: uid("tx"), type: "repayment", from, to, card, amount: v, category: "Transfer", date: todayISO(), note: "", work: false }));
+  state.transactions.push(...made); pulseKey = `cc_all|${card}`; renderAll(); buzz(18); playSound("paid");
+  toast(`${tr("Paid", "已还款")} · ${formatRM(amount)}`, () => made.forEach(t => undoEntry(t.id)));
+}
 function askMove(from, target) {
   flowPick = ""; renderFlow();
   const b = balancesOf(state), [to, card] = target.split("|");
   if (!validTarget(from, target, b)) { if (from !== to && from !== target) toast(card ? tr("Nothing due there", "这一期没有欠款") : tr("Can't move money there", "不能转到这里")); return; }
-  const max = r2(card ? Math.min(b[from], -b.cards[card][to]) : b[from]);
+  const max = r2(card ? Math.min(b[from], to === "cc_all" ? -(b.cards[card].cc_curr + b.cards[card].cc_next) : -b.cards[card][to]) : b[from]);
   if (max <= 0) { toast(tr("No money in this account", "这个账户没有钱可转")); return; }
   pending = { from, to, card, max };
   $("moveRoute").innerHTML = `${acctName(from)} → ${acctLabel(to, card)} · ${tr("max", "最多")} ${formatRM(max)}`;
@@ -2877,7 +2949,7 @@ function askMove(from, target) {
 $("moveForm").addEventListener("submit", (e) => {
   e.preventDefault(); const v = parseFloat($("moveAmount").value);
   if (!pending || !(v > 0) || v > pending.max + 0.005) { toast(tr("Enter an amount within the limit", "请输入不超过上限的金额")); return; }
-  const p = pending; pending = null; $("moveModal").classList.remove("open"); addMove(p.from, p.to, v, p.card ? { card: p.card } : {});
+  const p = pending; pending = null; $("moveModal").classList.remove("open"); p.to === "cc_all" ? payOutstanding(p.from, p.card, v) : addMove(p.from, p.to, v, p.card ? { card: p.card } : {});
 });
 (function initDrag() {
   let d = null, dragged = false;
@@ -2891,9 +2963,16 @@ $("moveForm").addEventListener("submit", (e) => {
     const row = grip.closest(".frow"), r = row.getBoundingClientRect();
     d = { row, from: row.dataset.k, id: e.pointerId, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, ghost: null };
   });
+  const autoScroll = () => {   // 拖到屏幕上下边缘时自动滚动
+    if (!d || !d.ghost) return;
+    const step = d.cy > innerHeight - 150 ? 9 : d.cy < 90 ? -9 : 0;
+    if (step) { window.scrollBy(0, step); mark(rowAt({ clientX: d.cx, clientY: d.cy })); }
+    requestAnimationFrame(autoScroll);
+  };
   window.addEventListener("pointermove", (e) => {
     if (!d || e.pointerId !== d.id) return;
-    if (!d.ghost) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return; dragged = true; d.ghost = d.row.cloneNode(true); d.ghost.classList.add("flow-ghost"); d.ghost.style.width = d.w + "px"; document.body.appendChild(d.ghost); buzz(8); }
+    d.cx = e.clientX; d.cy = e.clientY;
+    if (!d.ghost) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return; dragged = true; d.ghost = d.row.cloneNode(true); d.ghost.classList.add("flow-ghost"); d.ghost.style.width = d.w + "px"; document.body.appendChild(d.ghost); buzz(8); requestAnimationFrame(autoScroll); }
     d.ghost.style.left = e.clientX - d.dx + "px"; d.ghost.style.top = e.clientY - d.dy + "px"; mark(rowAt(e));
   });
   window.addEventListener("pointerup", (e) => {
@@ -3007,10 +3086,10 @@ window.handlePayPlanned = (id) => {
   state.planned[i] = updatedPlanned; state.transactions.push(createdTx); renderAll(); toast(`Paid · ${formatRM(createdTx.amount)}`, () => undoEntry(createdTx.id)); playSound("paid");
 };
 function fillPay(id, item) {
-  $(id).innerHTML = [["bank", tr("Pay from bank", "银行支付")], ["cash", tr("Pay in cash", "现金支付")], ...state.accounts.cards.map(c => ["card:" + c.id, tr(`Charge to ${c.name}`, `刷 ${c.name}`)])].map(([v, l]) => `<option value="${v}">${escapeHtml(l)}</option>`).join("");
+  $(id).innerHTML = [["bank", tr("Pay from bank", "银行支付")], ["cash", tr("Pay in cash", "现金支付")], ...EW.map(k => [k, tr(`Pay by ${EWALLETS[k]}`, `${EWALLETS[k]} 支付`)]), ...state.accounts.cards.map(c => ["card:" + c.id, tr(`Charge to ${c.name}`, `刷 ${c.name}`)])].map(([v, l]) => `<option value="${v}">${escapeHtml(l)}</option>`).join("");
   $(id).value = cleanPay(item && item.pay, state.accounts);
 }
-const payTag = (pay) => { const c = state.accounts.cards.find(x => "card:" + x.id === pay); return c ? " · " + escapeHtml(c.name) : pay === "cash" ? " · " + acctName("cash") : ""; };
+const payTag = (pay) => { const c = state.accounts.cards.find(x => "card:" + x.id === pay); return c ? " · " + escapeHtml(c.name) : pay === "cash" || isEW(pay) ? " · " + acctName(pay) : ""; };
 function openPlannedForm(p) {
   fillPay("plPay", p);
   $("plId").value = p ? p.id : "";
