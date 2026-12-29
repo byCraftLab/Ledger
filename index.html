@@ -808,6 +808,10 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
 .dsplit>div{display:flex;align-items:center;gap:12px;min-height:52px}
 .dsplit b,.dsplit-ew b{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dsplit-ew{display:flex;gap:12px;padding:8px 0 8px 50px}
+.ewrow{display:flex;align-items:center;gap:4px}.ewrow .frow{flex:1;min-width:0}
+.hh{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.hh::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.28);transform:scaleX(0);transform-origin:left;pointer-events:none}
+.hh.on::after{transform:scaleX(1);transition:transform .7s linear}
 </style>
 </head>
 <body>
@@ -957,12 +961,12 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
 </div></div>
 <div class="modal-backdrop" id="acctModal"><div class="sheet">
   <div class="section-title"><span data-zh="账户余额">Account balances</span><button type="button" class="btn btn-sm close" data-close="acctModal" aria-label="Close"><svg class="x-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <form id="acctForm" class="form-grid"><div><label class="label-muted" data-zh="手头现金（实际金额）">Cash on hand now</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="acCash" data-label="Cash on hand" /></div><button type="submit" class="btn btn-glow" data-zh="保存">Save</button></form>
+  <form id="acctForm" class="form-grid"><div><label class="label-muted" data-zh="手头现金（实际金额）">Cash on hand now</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="acCash" data-min="0" data-label="Cash on hand" /></div><button type="submit" class="btn btn-glow" data-zh="保存">Save</button></form>
 </div></div>
 
 <div class="modal-backdrop" id="cardModal"><div class="sheet">
   <div class="section-title"><span data-zh="信用卡">Credit card</span><button type="button" class="btn btn-sm close" data-close="cardModal" aria-label="Close">✕</button></div>
-  <form id="cardForm" class="form-grid"><div><label class="label-muted" data-zh="卡片名称">Card name</label><input type="text" id="cdName" maxlength="24" placeholder="Maybank Visa" /></div><div><label class="label-muted" data-zh="账单日 (1–31)">Statement day (1–31)</label><input type="number" id="cdDay" min="1" max="31" /></div><div><label class="label-muted" data-zh="还款日 (1–31，可留空)">Payment due day (1–31, optional)</label><input type="number" id="cdDue" min="1" max="31" /></div><div><label class="label-muted" data-zh="本期待还">Current statement owed</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="cdCurr" data-label="Current statement owed" /></div><div><label class="label-muted" data-zh="下期未出账">Next statement owed</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="cdNext" data-label="Next statement owed" /></div><button type="submit" class="btn btn-glow" data-zh="保存">Save</button><button type="button" class="btn btn-danger-ghost" id="cdDelete" data-zh="删除卡片">Delete card</button></form>
+  <form id="cardForm" class="form-grid"><div><label class="label-muted" data-zh="卡片名称">Card name</label><input type="text" id="cdName" maxlength="24" placeholder="Maybank Visa" /></div><div><label class="label-muted" data-zh="账单日 (1–31)">Statement day (1–31)</label><input type="number" id="cdDay" min="1" max="31" /></div><div><label class="label-muted" data-zh="还款日 (1–31，可留空)">Payment due day (1–31, optional)</label><input type="number" id="cdDue" min="1" max="31" /></div><div><label class="label-muted" data-zh="本期待还">Current statement owed</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="cdCurr" data-min="0" data-label="Current statement owed" /></div><div><label class="label-muted" data-zh="下期未出账">Next statement owed</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="cdNext" data-min="0" data-label="Next statement owed" /></div><button type="submit" class="btn btn-glow" data-zh="保存">Save</button><button type="button" class="btn btn-danger-ghost" id="cdDelete" data-zh="删除卡片">Delete card</button></form>
 </div></div>
 <!-- EDIT TX MODAL -->
 <div class="modal-backdrop" id="editTxModal"><div class="sheet">
@@ -1386,7 +1390,7 @@ const isEW = (k) => /^ew_\w+$/.test(k);
 const walletName = (v) => String(v || "").replace(/[<>&"`]/g, "").trim().slice(0, 20);
 function cleanWallets(list) {
   if (!Array.isArray(list)) return [["ew_tng", "Touch 'n Go"], ["ew_grab", "GrabPay"], ["ew_shopee", "ShopeePay"], ["ew_boost", "Boost"]].map(([id, name], i) => ({ id, name, off: i > 0 }));
-  return list.filter(w => w && isEW(w.id) && walletName(w.name)).map(w => ({ id: w.id, name: walletName(w.name), off: Boolean(w.off) }));
+  return list.filter(w => w && isEW(w.id) && walletName(w.name)).map(w => ({ id: w.id, name: walletName(w.name), off: Boolean(w.off), opening: Number(w.opening) || 0 }));
 }
 const ACCTS = ["bank", "cash", "petty", "cc_curr", "cc_next"];
 const MOVE_FROM = ["bank", "cash", "petty", "boss", "cc_curr", "claim"], MOVE_TO = ["bank", "cash", "petty", "boss", "cc_curr", "cc_next"];
@@ -1397,7 +1401,7 @@ function balancesOf(data) {          // signed assets: card debt is negative; th
   const a = cleanAccounts(data.accounts), cards = {};
   for (const c of a.cards) cards[c.id] = { cc_curr: -c.cc_curr, cc_next: -c.cc_next };
   const b = { bank: Math.max(0, Number(data.initialFund) || 0) - a.cash.opening, cash: a.cash.opening, petty: 0, boss: 0 };
-  for (const w of a.wallets) b[w.id] = 0;
+  for (const w of a.wallets) { b[w.id] = w.opening || 0; b.bank -= w.opening || 0; }
   for (const t of data.transactions || []) {
     const v = Number(t.amount) || 0, card = cards[t.card] || cards[a.cards[0].id];
     const add = (k, n) => { if (k.startsWith("cc_")) card[k] += n; else b[k] = (b[k] || 0) + n; };
@@ -2583,8 +2587,7 @@ function renderDashboard() {
   setMoney("dashExpense", m.expense);
   $("dashTotalCash").className = "stat-val" + (totalCash >= 0 ? "" : " red");
   setMoney("dashTotalCash", totalCash);
-  const ewSum = r2(Object.keys(bal).filter(isEW).reduce((n, k) => n + bal[k], 0));
-  $("dashSplit").innerHTML = `<div class="dsplit">${["bank", "cash", "petty"].map(k => `<div>${acctIcon(k)}<span>${acctName(k)}</span><b class="${bal[k] < 0 ? "red" : ""}">${formatRM(bal[k])}</b></div>`).join("")}</div>${ewSum ? `<div class="dsplit-ew"><span>eWallet</span><b>${formatRM(ewSum)}</b></div>` : ""}<p class="hint">${tr("Actual account balances, before goals and card dues", "各账户实际余额（未扣目标和卡账）")}</p>`;
+  $("dashSplit").innerHTML = `<div class="dsplit">${["bank", "cash", "petty"].map(k => `<div>${acctIcon(k)}<span>${acctName(k)}</span><b class="${bal[k] < 0 ? "red" : ""}">${formatRM(bal[k])}</b></div>`).join("")}</div><p class="hint">${tr("Actual account balances, before goals and card dues", "各账户实际余额（未扣目标和卡账）")}</p>`;
   setMoney("dashIncome", m.income);
   $("dashNet").className = "stat-val " + (m.net >= 0 ? "green" : "red");
   setMoney("dashNet", m.net);
@@ -2619,6 +2622,7 @@ function renderDashboard() {
   const badge = $("momBadge"), pct = m.momPct, pm = prevYM(selectedMonth), pmName = fmtYM(pm);
   const hasPrev = state.transactions.some(t => isSpend(t) && ymOf(t.date, state) === pm);
   if (!hasPrev) { badge.className = "mom-badge mom-flat"; badge.textContent = `No spending in ${pmName} to compare`; }
+  else if (pct > 999) { badge.className = "mom-badge mom-up"; badge.textContent = `▲ Over 10× ${pmName}`; }
   else if (pct > 0) { badge.className = "mom-badge mom-up"; badge.textContent = `▲ +${fmtPct(pct)}% vs ${pmName}`; }
   else if (pct < 0) { badge.className = "mom-badge mom-down"; badge.textContent = `▼ ${fmtPct(pct)}% vs ${pmName}`; }
   else { badge.className = "mom-badge mom-flat"; badge.textContent = `0.00% vs ${pmName}`; }
@@ -2966,7 +2970,7 @@ function renderFlow() {
   $("flowDesk").innerHTML = `<div class="card fnet"><span class="label-muted">${tr("Total after card dues", "扣除卡账后总现金")}</span><b class="${total < 0 ? "red" : ""}">${formatRM(total)}</b><div class="fsub"><span>${tr("Card to pay", "信用卡待还")}</span><strong>${formatRM(due)}</strong></div></div>
     <p class="fguide${flowPick ? " on" : ""}" aria-live="polite">${flowPick ? tr(`Moving from ${acctName(flowPick)}. Tap where it goes`, `从「${acctName(flowPick)}」转出，请点目的地`) : tr("To move money: tap where it comes from, then where it goes", "转钱两步：先点「从哪里」，再点「去哪里」")}</p>
     <div class="card fcard">${head(tr("My money", "我的钱"), `<button type="button" class="btn btn-ghost btn-sm" data-act="set">${tr("Set cash", "设置现金")}</button>`)}<div class="fsrc">${["bank", "cash", "petty", ...(b.boss > 0 ? ["boss"] : [])].map(k => row(k, acctName(k), b[k], b[k] > 0, hints[k])).join("")}</div></div>
-    <div class="card fcard">${head("eWallet", `<button type="button" class="btn btn-ghost btn-sm" data-wallets>${tr("Manage", "管理")}</button>`)}<div class="fsrc ew">${wallets.map(w => row(w.id, w.name, b[w.id], b[w.id] > 0)).join("")}</div></div>
+    <div class="card fcard">${head("eWallet", `<button type="button" class="btn btn-ghost btn-sm" data-wallets>${tr("Manage", "管理")}</button>`)}<div class="fsrc ew">${wallets.map(w => `<div class="ewrow">${row(w.id, w.name, b[w.id], b[w.id] > 0)}<button type="button" class="btn btn-ghost btn-sm" data-act="ewset" data-id="${w.id}">${tr("Edit", "改")}</button></div>`).join("")}</div></div>
     <div class="card fcard">${head(tr("Credit cards", "信用卡"), `<button type="button" class="btn btn-tint btn-sm" data-act="card">${tr("+ Card", "+ 卡片")}</button>`)}
     ${state.accounts.cards.map(c => { const v = b.cards[c.id]; return `<div class="fcardin"><div class="fhead"><button type="button" class="cname" data-act="card" data-id="${c.id}">${escapeHtml(c.name)}</button><small class="label-muted">${tr(`Statement day ${c.statementDay}`, `账单日 ${c.statementDay} 号`)}</small></div>
       ${dueLine(c, -v.cc_curr)}
@@ -3058,7 +3062,7 @@ $("moveForm").addEventListener("submit", (e) => {
   desk.addEventListener("click", (e) => {
     if (dragged) { dragged = false; return; }
     const act = e.target.closest("[data-act]");
-    if (act) { const { act: what, id } = act.dataset; return what === "roll" ? rollStatement(id) : what === "card" ? openCard(id) : openAccounts(); }
+    if (act) { const { act: what, id } = act.dataset; return what === "roll" ? rollStatement(id) : what === "card" ? openCard(id) : what === "ewset" ? openAccounts(id) : openAccounts(); }
     const row = e.target.closest(".frow"); if (!row) return;
     const k = row.dataset.k, b = balancesOf(state);
     if (flowPick && validTarget(flowPick, k, b)) return askMove(flowPick, k);
@@ -3099,10 +3103,14 @@ function rollStatement(id) {
   const owed = r2(-balancesOf(state).cards[id].cc_next); if (!(owed > 0)) return;
   askConfirm(tr("Roll next statement?", "滚入本期账单？"), `${cardName(id)} · ${formatRM(owed)}`, tr("Roll", "滚入"), () => addMove("cc_curr", "cc_next", owed, { card: id }));
 }
-function openAccounts() { $("acCash").value = balancesOf(state).cash.toFixed(2); $("acctModal").classList.add("open"); }
+let setAcct = "cash";
+function openAccounts(k = "cash") { setAcct = k; $("acCash").value = balancesOf(state)[k].toFixed(2);
+  const label = k === "cash" ? tr("Cash on hand now", "手头现金（实际金额）") : tr(`${acctName(k)} balance now`, `${acctName(k)} 实际余额`);
+  $("acCash").previousElementSibling.textContent = label; $("acCash").dataset.label = label; $("acctModal").classList.add("open"); }
 $("acctForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  state.accounts.cash.opening = r2(state.accounts.cash.opening + (parseFloat($("acCash").value) || 0) - balancesOf(state).cash);
+  const acc = setAcct === "cash" ? state.accounts.cash : state.accounts.wallets.find(w => w.id === setAcct);
+  if (acc) acc.opening = r2((acc.opening || 0) + (parseFloat($("acCash").value) || 0) - balancesOf(state)[setAcct]);
   $("acctModal").classList.remove("open"); renderAll(); playSound("save");
 });
 let editCard = "", lastCard = "";
@@ -3706,6 +3714,29 @@ window.addEventListener("orientationchange", () => setTimeout(placeNavPill, 250)
 playLaunchTransition();
 // ask for a name once (new users also get an optional starting-cash field)
 if (!state.name && !readKey(WELCOME_KEY)) { $("welcomeFundWrap").classList.toggle("hidden", !isNewUser); $("welcomeModal").classList.add("open"); }
+</script>
+<script>
+(function holdToSave() {
+  const SEL = ".modal-backdrop form button[type=submit], #cfOk, #saveBudgetBtn, #saveNameBtn, #saveInitialFundBtn, #savePresetBtn, #gdAdd, [data-act=roll], #walletRows .btn-danger-ghost";
+  let btn = null, timer = 0, pass = null, done = 0;
+  const hit = (e) => e.target.closest && e.target.closest(SEL);
+  const stop = () => { clearTimeout(timer); if (btn) btn.classList.remove("on"); btn = null; };
+  const start = (b) => {
+    stop(); btn = b; b.classList.add("hh"); void b.offsetWidth; b.classList.add("on");
+    timer = setTimeout(() => { stop(); done = Date.now(); if (navigator.vibrate) navigator.vibrate(20); pass = b; b.click(); pass = null; }, 700);
+  };
+  document.addEventListener("pointerdown", (e) => { const b = hit(e); if (b && !b.disabled && e.button <= 0) start(b); }, true);
+  ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, stop, true));
+  document.addEventListener("pointermove", (e) => { if (btn && !btn.contains(document.elementFromPoint(e.clientX, e.clientY))) stop(); }, true);
+  document.addEventListener("keydown", (e) => { const b = hit(e); if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (!e.repeat) start(b); } }, true);
+  document.addEventListener("keyup", stop, true);
+  document.addEventListener("contextmenu", (e) => { if (hit(e)) e.preventDefault(); }, true);
+  document.addEventListener("click", (e) => {
+    const b = hit(e); if (!b || b === pass) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (Date.now() - done > 600) toast(document.documentElement.lang.startsWith("zh") ? "长按按钮确认" : "Press and hold to confirm");
+  }, true);
+})();
 </script>
 </body>
 </html>
