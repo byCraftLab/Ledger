@@ -777,6 +777,13 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
 #tab-flow .fhead h2{margin-right:auto}
 .fcardin>.frow{background:var(--sec-1);margin-bottom:8px;min-height:64px}
 .fcardin>.frow b{margin-left:auto}
+.pbody{padding:0 8px 6px}
+.pline{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-size:13.5px;color:var(--text-muted)}
+.pline b{color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pline input{width:130px;height:40px;text-align:right}
+.ptotal{margin-top:6px;padding-top:10px;border-top:1px solid var(--line);font-weight:650}
+.ptotal b{font-size:22px}
+.ptotal b.red{color:var(--red)}
 </style>
 </head>
 <body>
@@ -2883,6 +2890,30 @@ function breaksFlow(list) {          // would this change overdraw boss cash or 
 const blockedNotice = () => showNotice(tr("Can’t change this yet", "暂时无法修改"), tr("Later moves depend on this money. Delete the related repayment, roll or claim-return record first.", "后续划转用到了这笔钱。请先删除相关的还款、滚账或垫资返还记录。"));
 let flowPick = "", pending = null, pulseKey = "";
 const canMove = (from, to) => from !== to && !(from === "boss" && to === "boss");
+// 下月预测：现有的钱 + 下月工资 - 卡账 - 定期账单 - 计划支出
+const SALARY_KEY = "ledger_salary";
+function predictNext(b, salary) {
+  const now = todayISO().slice(0, 7); let [y, m] = now.split("-").map(Number); if (++m > 12) { m = 1; y++; }
+  const end = `${y}-${String(m).padStart(2, "0")}-31`;
+  const money = r2(Object.keys(b).filter(k => k !== "cards" && !k.startsWith("cc_")).reduce((n, k) => n + b[k], 0));
+  const card = r2(-b.cc_curr - b.cc_next);
+  const terms = r2((state.recurring || []).reduce((n, r) => {
+    const left = r.totalTerms > 0 ? Math.max(0, r.totalTerms - r.doneTerms) : 2;
+    const paidNow = state.transactions.some(t => t.src && t.src.id === r.id && t.date.startsWith(now));
+    return n + (Number(r.amount) || 0) * Math.min(left, paidNow ? 1 : 2);
+  }, 0));
+  const planned = r2((state.planned || []).filter(x => !x.paid && (!x.dueDate || x.dueDate <= end)).reduce((n, x) => n + (Number(x.amount) || 0), 0));
+  return { money, salary, card, terms, planned, left: r2(money + salary - card - terms - planned) };
+}
+function renderPredict(b) {
+  let salary = 0; try { salary = Math.max(0, parseFloat(localStorage.getItem(SALARY_KEY)) || 0); } catch {}
+  const v = predictNext(b, salary), line = (label, n) => `<div class="pline"><span>${label}</span><b>${n}</b></div>`;
+  $("predictCard").innerHTML = `<div class="fhead"><h2>${tr("Next month forecast", "下月预测")}</h2></div>
+    <div class="pbody"><label class="pline"><span>${tr("Expected salary (RM)", "预计工资 (RM)")}</span><input id="salaryInput" type="number" inputmode="decimal" min="0" step="0.01" value="${salary || ""}" placeholder="0.00" /></label>
+    ${line(tr("Money now", "现有的钱"), formatRM(v.money))}${line(tr("Card outstanding", "信用卡欠款"), "− " + formatRM(v.card))}${line(tr("Recurring &amp; terms", "定期账单"), "− " + formatRM(v.terms))}${line(tr("Planned outlays", "计划支出"), "− " + formatRM(v.planned))}
+    <div class="pline ptotal"><span>${v.left < 0 ? tr("Short by", "还差") : tr("Left over", "预计剩下")}</span><b class="${v.left < 0 ? "red" : ""}">${formatRM(v.left)}</b></div></div>`;
+  $("salaryInput").addEventListener("change", (e) => { try { localStorage.setItem(SALARY_KEY, Math.max(0, parseFloat(e.target.value) || 0)); } catch {} renderPredict(balancesOf(state)); });
+}
 function renderFlow() {
   const b = balancesOf(state);
   if (flowPick && !(b[flowPick] > 0)) flowPick = "";
@@ -2892,6 +2923,7 @@ function renderFlow() {
   };
   const total = computeTotalCash(state), due = r2(-b.cc_curr - b.cc_next);
   $("flowDesk").innerHTML = `<div class="card fnet"><span class="label-muted">${tr("Total after card dues", "扣除卡账后总现金")}</span><b class="${total < 0 ? "red" : ""}">${formatRM(total)}</b><div class="fsub"><span>${tr("Card to pay", "信用卡待还")}</span><strong>${formatRM(due)}</strong></div></div>
+    <div class="card fcard" id="predictCard"></div>
     <div class="card fcard"><div class="fhead"><h2>${tr("My money", "我的钱")}</h2><button type="button" class="btn btn-ghost btn-sm" data-act="set">${tr("Set cash", "设置现金")}</button></div><div class="fsrc">${["bank", "cash", ...(b.boss > 0 ? ["boss"] : [])].map(k => row(k, acctName(k), b[k], b[k] > 0)).join("")}</div></div>
     <p class="fguide${flowPick ? " on" : ""}" aria-live="polite">${flowPick ? tr("Now tap where it goes", "点一下目的地") : tr("Drag ⠿ to pay, or tap money then a target", "拖动 ⠿ 还款，或先点钱再点目标")}</p>
     <div class="card fcard"><div class="fhead"><h2>${tr("Account", "账户")}</h2><button type="button" class="btn btn-tint btn-sm" data-act="card">${tr("+ Card", "+ 卡片")}</button><button type="button" class="btn btn-ghost btn-sm" data-wallets>eWallet ✎</button></div>
@@ -2902,6 +2934,7 @@ function renderFlow() {
       <div class="pair">${row(`cc_curr|${c.id}`, tr("Current", "本期"), r2(-v.cc_curr) || 0)}${row(`cc_next|${c.id}`, tr("Next", "下期"), r2(-v.cc_next) || 0)}</div>
       ${v.cc_next < 0 ? `<button type="button" class="btn btn-text" data-act="roll" data-id="${c.id}">${tr("Roll next into current", "下期滚入本期")}</button>` : ""}</div>`; }).join("")}</div>`;
   pulseKey = "";
+  renderPredict(b);
   const claims = state.transactions.filter(t => t.claimStatus === "pending");
   $("claimWrap").classList.toggle("hidden", !claims.length);
   $("claimList").innerHTML = claims.map(t => `<div class="item"><div class="item-main"><span class="item-text"><span class="item-title">${escapeHtml(t.note || t.category)}</span><span class="item-sub">${fmtD(t.date)} · ${acctLabel(t.acct || "bank", t.card)}</span></span><span class="item-amt">${formatRM(t.amount)}</span></div><button type="button" class="btn btn-tint btn-sm" data-settle="${t.id}">${tr("Settled", "已返还")}</button></div>`).join("");
