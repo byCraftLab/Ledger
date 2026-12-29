@@ -784,6 +784,18 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
 .ptotal{margin-top:6px;padding-top:10px;border-top:1px solid var(--line);font-weight:650}
 .ptotal b{font-size:22px}
 .ptotal b.red{color:var(--red)}
+#editAcctWrap:not(.hidden){display:grid;gap:8px}
+#editAcctWrap>label{margin:0 0 -2px}
+.sheet .section-title{margin-left:0;margin-right:0}
+#reimbBox:not(.hidden){display:grid;gap:8px;padding:12px;border-radius:18px;border:1px solid var(--accent-line)}
+#reimbBox:not(.hidden){display:grid;gap:10px;padding:16px;border-radius:22px;background:var(--accent-soft);border:2px solid var(--accent)}
+.rtitle{font-size:18px;color:var(--accent)}
+#reimbChips{display:flex;flex-wrap:wrap;gap:8px}
+#reimbChips button{flex:1 0 30%;min-height:44px;border-radius:14px;border:1px solid var(--border-strong);background:var(--sec-1);font-weight:600;cursor:pointer}
+#reimbChips button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#claimList{box-shadow:inset 0 0 0 1.5px var(--accent);margin-bottom:12px}
+#reimbAmt{font-size:20px;font-weight:700}
+#reimbHint:empty{display:none}
 </style>
 </head>
 <body>
@@ -862,7 +874,7 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
         <button type="button" class="active" data-filter="all">All</button>
         <button type="button" data-filter="expense">Expenses</button>
         <button type="button" data-filter="income">Income</button>
-        <button type="button" data-filter="work">Work Only</button>
+        <button type="button" data-filter="work">Work Claims</button>
       </div>
     </div>
     <div id="ledgerPie"></div>
@@ -871,8 +883,8 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
   </section>
 
   <section id="tab-flow" class="hidden">
+    <div id="claimWrap"><div class="head"><h2 data-zh="待报销">Claim reimbursement</h2></div><div class="card" id="claimList"></div></div>
     <div id="flowDesk"></div>
-    <div id="claimWrap"><div class="head"><h2 data-zh="老板垫资">Boss claims</h2></div><div class="card" id="claimList"></div></div>
   </section>
 
   <section id="tab-recurring" class="hidden">
@@ -905,7 +917,7 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
         <div class="stat-val cash-big" id="logCash">RM 0.00</div>
         <div class="meta" id="logPreview"></div>
       </div>
-      <div class="seg" data-seg="txType" role="group" aria-label="Type"><button type="button" data-v="expense" class="active">Expense (-)</button><button type="button" data-v="income">Income (+)</button><button type="button" data-v="claim" data-zh="垫资">Claim</button></div>
+      <div class="seg" data-seg="txType" role="group" aria-label="Type"><button type="button" data-v="expense" class="active">Expense (-)</button><button type="button" data-v="income">Income (+)</button></div>
       <select id="txType" class="hidden" aria-hidden="true"><option value="expense">Expense (-)</option><option value="income">Income (+)</option><option value="claim">Claim</option></select>
       <div class="amount-field"><label class="label-muted" for="txAmount">Amount (RM)</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="txAmount" data-label="Amount (RM)" placeholder="0.00" /></div>
       <div class="seg" data-seg="txAcct" role="group" aria-label="Paid with"><button type="button" data-v="bank" class="active" data-zh="银行">Bank</button><button type="button" data-v="cash" data-zh="现金">Cash</button><button type="button" data-v="cc" data-zh="信用卡">Credit card</button></div>
@@ -920,7 +932,7 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
       <div class="group">
         <div class="field"><span>Date</span><input type="date" id="txDate" aria-label="Date" required /><button type="button" class="day-chip" data-day="0">Today</button><button type="button" class="day-chip" data-day="1">Yesterday</button></div>
         <label class="field"><span>Note</span><input type="text" id="txNote" aria-label="Note or merchant" placeholder="Lunch, Petrol…" /></label>
-        <label class="toggle-row" id="workToggleWrap"><span><span style="font-size:15px;font-weight:600">Work Purpose</span><span class="meta">Mark if related to work / business claim</span></span><input type="checkbox" id="txWork" /></label>
+        <label class="toggle-row" id="workToggleWrap"><span><span style="font-size:15px;font-weight:600">Work claim</span><span class="meta">Tracked until it is paid back</span></span><input type="checkbox" id="txWork" /></label>
       </div>
       <button type="button" class="btn btn-text" id="savePresetBtn">Save as preset</button>
       <div class="save-bar"><button type="submit" class="btn btn-glow btn-block">Save Entry</button></div>
@@ -943,6 +955,7 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
 <div class="modal-backdrop" id="editTxModal"><div class="sheet">
   <div class="section-title"><span>Edit Entry</span><button type="button" class="btn btn-sm close" id="closeEditTxModal" aria-label="Close"><svg class="x-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <form id="editTxForm" class="form-grid">
+    <div id="reimbBox" class="hidden"><b class="rtitle" data-zh="报销">Claim reimbursement</b><label class="label-muted" for="reimbAmt" data-zh="实际收到 (RM)">Amount received (RM)</label><input type="number" inputmode="decimal" min="0.01" step="0.01" id="reimbAmt" /><small class="label-muted" id="reimbHint"></small><span class="label-muted" data-zh="钱进哪里？">Paid back into</span><div id="reimbChips" role="group"></div><select id="reimbTo" class="hidden" aria-hidden="true"></select><button type="button" class="btn btn-glow" id="reimbBtn"></button></div>
     <input type="hidden" id="editTxId" />
     <div class="seg" data-seg="editTxType" role="group" aria-label="Type"><button type="button" data-v="expense" class="active">Expense (-)</button><button type="button" data-v="income">Income (+)</button></div>
     <select id="editTxType" class="hidden" aria-hidden="true"><option value="expense">Expense (-)</option><option value="income">Income (+)</option></select>
@@ -953,7 +966,7 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
     </div>
     <div id="editAcctWrap"><label class="label-muted" data-zh="账户">Account</label><select id="editTxAcct"><option value="bank">Bank</option><option value="cash">Cash</option><option value="cc">Credit card</option></select><select id="editTxCard" aria-label="Card"></select></div>
     <div><label class="label-muted">Note / Merchant</label><input type="text" id="editTxNote" /></div>
-    <label class="toggle-row" id="editWorkToggleWrap"><span>Work Purpose</span><input type="checkbox" id="editTxWork" /></label>
+    <label class="toggle-row" id="editWorkToggleWrap"><span>Work claim</span><input type="checkbox" id="editTxWork" /></label>
     <button type="submit" class="btn btn-glow">Update Entry</button>
     <button type="button" class="btn btn-danger-ghost" id="editTxDelete">Delete entry</button>
   </form>
@@ -970,7 +983,7 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
       <input type="date" id="plDueDate" required />
     </div>
     <select id="plCategory"></select><select id="plPay" aria-label="Pay with"></select>
-    <label class="toggle-row"><span>Work Purpose</span><input type="checkbox" id="plWork" /></label>
+    <label class="toggle-row"><span>Work claim</span><input type="checkbox" id="plWork" /></label>
     <button type="submit" class="btn btn-glow" id="plSubmitBtn">Save Planned Outlay</button>
     <button type="button" class="btn btn-danger-ghost hidden" id="plDelete">Delete plan</button>
   </form>
@@ -989,7 +1002,7 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
           <div><label class="label-muted">Total Terms (0 = Open)</label><input type="number" inputmode="numeric" id="recTotalTerms" min="0" value="0" /></div>
           <div><label class="label-muted">Completed Terms</label><input type="number" inputmode="numeric" id="recDoneTerms" min="0" value="0" /></div>
         </div>
-        <label class="toggle-row"><span>Work Purpose</span><input type="checkbox" id="recWork" /></label>
+        <label class="toggle-row"><span>Work claim</span><input type="checkbox" id="recWork" /></label>
         <button type="submit" class="btn btn-glow" id="recSubmitBtn">Add Recurring Rule</button>
         <button type="button" class="btn btn-danger-ghost hidden" id="recDelete">Delete rule</button>
       </form>
@@ -1449,6 +1462,7 @@ function normalizeState(d) {
     const o = { id: txId(t.id, "tx"), type: t.type, amount, category: str(t.category, t.type === "income" ? "Other Income" : "Others"), date: t.date, note: typeof t.note === "string" ? t.note.slice(0, 200) : "", work: t.type === "expense" && Boolean(t.work) };
     if (t.src && (t.src.k === "p" || t.src.k === "r" || t.src.k === "w") && t.src.id) o.src = { k: t.src.k, id: cleanId(t.src.id) };
     if (ACCTS.includes(t.acct) || isEW(t.acct)) { o.acct = t.acct; if (t.acct.startsWith("cc_")) o.card = cardId(t.card); }
+    if (o.type === "income" && t.extraFor) o.extraFor = String(t.extraFor);
     if (o.type === "expense" && (t.claimStatus === "pending" || t.claimStatus === "settled")) o.claimStatus = "pending";
     transactions.push(o);
   }
@@ -1748,18 +1762,19 @@ function applyRecurringTermStep(rule, dateStr = todayISO()) {
   return {
     updatedRule: { ...rule, doneTerms: nextDone },
     createdTx: { id: uid("tx"), type: "expense", amount: Number(rule.amount) || 0, category: rule.category || "Others", date: dateStr,
-      note: total > 0 ? `${rule.title} (${nextDone}/${total})` : `${rule.title} (Recurring)`, work: Boolean(rule.work), src: { k: "r", id: rule.id }, ...payFields(rule.pay, dateStr, state && state.accounts) },
+      note: total > 0 ? `${rule.title} (${nextDone}/${total})` : `${rule.title} (Recurring)`, work: Boolean(rule.work), ...(rule.work ? { claimStatus: "pending" } : {}), src: { k: "r", id: rule.id }, ...payFields(rule.pay, dateStr, state && state.accounts) },
     completed: false
   };
 }
 function markPlannedPaid(p, dateStr = todayISO()) {
   return {
     updatedPlanned: { ...p, paid: true, paidDate: dateStr },
-    createdTx: { id: uid("tx"), type: "expense", amount: Number(p.amount) || 0, category: p.category || "Others", date: dateStr, note: p.title, work: Boolean(p.work), src: { k: "p", id: p.id }, ...payFields(p.pay, dateStr, state && state.accounts) }
+    createdTx: { id: uid("tx"), type: "expense", amount: Number(p.amount) || 0, category: p.category || "Others", date: dateStr, note: p.title, work: Boolean(p.work), ...(p.work ? { claimStatus: "pending" } : {}), src: { k: "p", id: p.id }, ...payFields(p.pay, dateStr, state && state.accounts) }
   };
 }
 // Deleting an auto-generated entry rolls back its source (planned → unpaid, term → -1)
 function revertSource(tx) {
+  if (tx && tx.from === "claim") setTimeout(() => { const n = state.transactions.length; state.transactions = state.transactions.filter(t => t.extraFor !== tx.claimId); if (n !== state.transactions.length) renderAll(); });
   if (tx && tx.from === "claim") { const c = state.transactions.find(x => x.id === tx.claimId); if (c) c.claimStatus = "pending"; }
   if (!tx || !tx.src) return;
   if (tx.src.k === "p") { const p = state.planned.find(x => x.id === tx.src.id); if (p) { p.paid = false; delete p.paidDate; } }
@@ -2147,8 +2162,8 @@ const ZH_D = {
   "MY LEDGER":"我的账本","Hey there":"你好","Monthly Spending":"本月支出","Your money":"我的资金","Total Cash":"总现金","Monthly Net":"本月结余","Monthly Income":"本月收入","Initial Fund":"初始资金","Edit ›":"编辑 ›",
   "Saving goals":"储蓄目标","+ New Goal":"+ 新目标","To pay":"待付款","+ Add Plan":"+ 添加计划","Tap the circle to mark paid · tap a row to edit":"点圆圈标记已付 · 点一行可编辑","Where it went":"钱花哪了",
   "Expense (-)":"支出 (-)","Income (+)":"收入 (+)","Amount (RM)":"金额 (RM)","Quick fill":"快速填充","Manage":"管理","Done":"完成","Category":"分类","Date":"日期","Today":"今天","Yesterday":"昨天","Note":"备注",
-  "Lunch, Petrol…":"午餐、汽油…","Work Purpose":"工作用途","Mark if related to work / business claim":"与工作 / 公司报销相关时开启","Save as preset":"存为快捷项","Save Entry":"保存记录","Note or merchant":"备注或商家",
-  "Search note, category or amount":"搜索备注、分类或金额","Search transactions":"搜索交易","This month":"本月","All time":"全部时间","All":"全部","Expenses":"支出","Income":"收入","Work Only":"仅工作","All categories":"全部分类",
+  "Lunch, Petrol…":"午餐、汽油…","Work claim":"工作报销","Tracked until it is paid back":"还款前记为待报销","Save as preset":"存为快捷项","Save Entry":"保存记录","Note or merchant":"备注或商家",
+  "Search note, category or amount":"搜索备注、分类或金额","Search transactions":"搜索交易","This month":"本月","All time":"全部时间","All":"全部","Expenses":"支出","Income":"收入","Work Claims":"工作报销","All categories":"全部分类",
   "Recurring & Terms":"定期与分期","Tap the circle to log a term · tap a row to edit":"点圆圈记入一期 · 点一行可编辑","Add Rule":"添加规则","Quick Add Entry":"快速记账","Add":"添加",
   "Overview":"总览","Log":"记账","Ledger":"账本","Terms":"分期","Add entry":"记一笔","Period":"期间","Month":"月份","Type":"类型","Theme":"主题",
   "Edit Entry":"编辑记录","Note / Merchant":"备注 / 商家","Update Entry":"更新记录","Delete entry":"删除记录","Add Planned Outlay":"添加计划支出","Edit Planned Outlay":"编辑计划支出",
@@ -2530,7 +2545,7 @@ function renderCategoriesForType() {
   $("workToggleWrap").classList.toggle("hidden", type === "income");
   if (type === "income" && $("txAcct").value === "cc") $("txAcct").value = "bank";
   document.querySelector('[data-seg="txAcct"] [data-v="cc"]').classList.toggle("hidden", type === "income");
-  if (type === "claim" && !$("txWork").checked) { $("txWork").checked = true; $("txWork").dataset.auto = "1"; }
+  if (type === "claim") { $("txType").value = "expense"; $("txWork").checked = true; syncSeg("txType"); }
   else if (type !== "claim" && $("txWork").dataset.auto) { $("txWork").checked = false; delete $("txWork").dataset.auto; }
   syncPickers();
   updateLogPreview();
@@ -2911,7 +2926,7 @@ function renderPredict(b) {
   $("predictCard").innerHTML = `<div class="fhead"><h2>${tr("Next month forecast", "下月预测")}</h2></div>
     <div class="pbody"><label class="pline"><span>${tr("Expected salary (RM)", "预计工资 (RM)")}</span><input id="salaryInput" type="number" inputmode="decimal" min="0" step="0.01" value="${salary || ""}" placeholder="0.00" /></label>
     ${line(tr("Money now", "现有的钱"), formatRM(v.money))}${line(tr("Card outstanding", "信用卡欠款"), "− " + formatRM(v.card))}${line(tr("Recurring &amp; terms", "定期账单"), "− " + formatRM(v.terms))}${line(tr("Planned outlays", "计划支出"), "− " + formatRM(v.planned))}
-    <div class="pline ptotal"><span>${v.left < 0 ? tr("Short by", "还差") : tr("Left over", "预计剩下")}</span><b class="${v.left < 0 ? "red" : ""}">${formatRM(v.left)}</b></div></div>`;
+    <div class="pline ptotal"><span>${v.left < 0 ? tr("Short by", "还差") : tr("Left over", "预计剩下")}</span><b class="${v.left < 0 ? "red" : ""}">${formatRM(Math.abs(v.left))}</b></div></div>`;
   $("salaryInput").addEventListener("change", (e) => { try { localStorage.setItem(SALARY_KEY, Math.max(0, parseFloat(e.target.value) || 0)); } catch {} renderPredict(balancesOf(state)); });
 }
 // 账单日完整日期：offset 0 = 本期（本月），1 = 下期（下月）；短月份取月底
@@ -3032,9 +3047,31 @@ $("moveForm").addEventListener("submit", (e) => {
   });
 })();
 $("claimList").addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-settle]"); if (!btn) return;
-  const c = state.transactions.find(t => t.id === btn.dataset.settle && t.claimStatus === "pending"); if (!c) return;
-  c.claimStatus = "settled"; addMove("claim", "boss", c.amount, { claimId: c.id });
+  const btn = e.target.closest("[data-settle]"); if (btn) window.openEditTx(btn.dataset.settle);
+});
+$("editTxAcct").addEventListener("change", () => $("editTxCard").classList.toggle("hidden", $("editTxAcct").value !== "cc"));
+$("reimbChips").addEventListener("click", (e) => {
+  const c = e.target.closest("[data-to]"); if (!c) return; $("reimbTo").value = c.dataset.to;
+  $("reimbChips").querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === c); x.setAttribute("aria-pressed", x === c); });
+});
+// Work Claims 视图的分类只保留支出类别 + Claim Reimbursement
+document.querySelectorAll("[data-filter]").forEach(x => x.addEventListener("click", () => {
+  const sel = $("ledgerCat"), cur = sel.value; renderLedgerCatSelect();
+  if (x.dataset.filter === "work") sel.querySelectorAll("option").forEach(o => { if (INCOME_CATEGORIES.includes(o.value) && o.value !== "Claim Reimbursement") o.remove(); });
+  sel.value = [...sel.options].some(o => o.value === cur) ? cur : ""; if (sel.value !== cur) sel.dispatchEvent(new Event("change"));
+}));
+function reimbPreview(cost) {
+  const d = r2((parseFloat($("reimbAmt").value) || 0) - cost);
+  $("reimbHint").textContent = d > 0 ? tr(`${formatRM(d)} extra will be recorded as income`, `多出的 ${formatRM(d)} 记为收入`) : d < 0 ? tr(`${formatRM(-d)} less than the expense. The claim will still close`, `比支出少 ${formatRM(-d)}，报销仍会结束`) : "";
+}
+$("reimbAmt").addEventListener("input", () => { const t = state.transactions.find(x => x.id === $("editTxId").value); if (t) reimbPreview(Number(t.amount)); });
+$("reimbBtn").addEventListener("click", () => {
+  const c = state.transactions.find(t => t.id === $("editTxId").value && t.type === "expense" && t.claimStatus !== "settled" && (t.work || t.claimStatus === "pending")); if (!c) return;
+  const got = r2(parseFloat($("reimbAmt").value)), to = $("reimbTo").value;
+  if (!(got > 0)) return toast(tr("Enter the amount received", "请输入收到的金额"));
+  const extra = r2(got - c.amount);
+  if (extra > 0) state.transactions.push({ id: uid("tx"), type: "income", amount: extra, category: "Claim Reimbursement", date: todayISO(), note: tr("Claim extra", "报销多出"), work: false, acct: to, extraFor: c.id });
+  c.claimStatus = "settled"; $("editTxModal").classList.remove("open"); addMove("claim", to, Math.min(got, c.amount), { claimId: c.id });
 });
 function rollStatement(id) {
   const owed = r2(-balancesOf(state).cards[id].cc_next); if (!(owed > 0)) return;
@@ -3099,10 +3136,21 @@ function commitInitialFund() {
 window.openEditTx = (id) => {
   const tx = state.transactions.find(t => t.id === id); if (!tx) return;
   if (isMove(tx)) return window.deleteTx(id);
-  if (tx.claimStatus === "settled") return askConfirm(tr("Claim already settled", "垫资已返还"), tr("To change it, first delete its “Claim returned” record in the Ledger.", "如需修改，请先在账本删除对应的“垫资返还”记录。"), "OK", null);
+  if (tx.claimStatus === "settled") {
+    const back = state.transactions.find(t => t.claimId === tx.id);
+    return askConfirm(tr("Already reimbursed", "已报销"), back ? `${formatRM(r2(back.amount + state.transactions.filter(t => t.extraFor === tx.id).reduce((n, t) => n + t.amount, 0)))} → ${acctName(back.to)} · ${fmtD(back.date)}` : "", back ? tr("Undo reimbursement", "撤销报销") : "OK", back ? () => undoEntry(back.id) : null);
+  }
+  const canClaim = tx.type === "expense" && (tx.claimStatus === "pending" || tx.work);
+  $("reimbBox").classList.toggle("hidden", !canClaim);
+  $("reimbTo").innerHTML = ["bank", "cash", ...EW].map(k => `<option value="${k}">${acctName(k)}</option>`).join("");
+  $("reimbChips").innerHTML = ["bank", "cash", ...EW].map((k, i) => `<button type="button" data-to="${k}" class="${i ? "" : "on"}" aria-pressed="${!i}">${acctName(k)}</button>`).join("");
+  document.querySelector('[data-seg="editTxType"]')?.classList.toggle("hidden", canClaim);
+  $("reimbAmt").value = Number(tx.amount).toFixed(2); reimbPreview(Number(tx.amount));
+  $("reimbBtn").textContent = tr("Mark reimbursed", "标记已报销");
   $("editTxAcct").value = String(tx.acct || "bank").startsWith("cc_") ? "cc" : tx.acct || "bank";
   $("editTxCard").innerHTML = state.accounts.cards.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
   $("editTxCard").value = cardOf(tx.card).id;
+  $("editTxCard").classList.toggle("hidden", $("editTxAcct").value !== "cc");
   $("editTxId").value = tx.id; $("editTxType").value = tx.type; $("editTxAmount").value = Number(tx.amount).toFixed(2);
   $("editTxDate").value = tx.date || todayISO(); $("editTxNote").value = tx.note || ""; $("editTxWork").checked = Boolean(tx.work);
   renderEditCategoriesForType(tx.type, tx.category);
@@ -3432,7 +3480,7 @@ $("txForm").addEventListener("submit", (e) => {
   const pick = $("txAcct").value, tx = { id: uid("tx"), type, amount, category: $("txCategory").value, date, note: $("txNote").value.trim(), work: type === "expense" && $("txWork").checked,
     acct: pick === "cc" ? cardBucket(date, cardOf(lastCard).statementDay, todayISO()) : pick };
   if (pick === "cc") tx.card = cardOf(lastCard).id;
-  if (kind === "claim") tx.claimStatus = "pending";
+  if (tx.work || kind === "claim") { tx.work = true; tx.type = "expense"; tx.claimStatus = "pending"; }
   state.transactions.push(tx);
   selectedMonth = ymOf(date, state);
   e.target.reset(); delete $("txWork").dataset.auto; $("txDate").value = todayISO(); renderCategoriesForType(); $("logModal").classList.remove("open"); renderAll(); toast(`Saved · ${formatRM(amount)}`, () => undoEntry(tx.id)); playSound(type === "income" ? "income" : "save"); buzz(12);
@@ -3450,6 +3498,7 @@ $("editTxForm").addEventListener("submit", (e) => {
   const type = $("editTxType").value, date = $("editTxDate").value || todayISO();
   const old = state.transactions[idx], pick = $("editTxAcct").value;
   const next = { ...old, type, amount, category: $("editTxCategory").value, date, note: $("editTxNote").value.trim(), work: type === "expense" && $("editTxWork").checked };
+  if (old.claimStatus !== "settled" && next.work !== Boolean(old.work)) { if (next.work) next.claimStatus = "pending"; else delete next.claimStatus; }
   const wasCard = String(old.acct).startsWith("cc_");
   const cid = cardOf($("editTxCard").value).id;
   next.acct = pick !== "cc" ? pick : (wasCard && old.date === date && old.card === cid) ? old.acct : cardBucket(date, cardOf(cid).statementDay, todayISO());
