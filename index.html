@@ -825,6 +825,20 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
 #tab-flow .ewrow .frow{background:transparent}
 #tab-flow .ewrow .frow.sel,#tab-flow .ewrow .frow.over{background:var(--accent-soft)}
 #tab-flow .ewrow>.btn{min-height:40px;border:1px solid var(--border-strong)}
+#tab-flow .ccard{margin-top:10px;border:1px solid var(--line);border-radius:20px;background:var(--sec-1);overflow:hidden}
+#tab-flow .ccard .chead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px 0}
+#tab-flow .ccard .chead small{flex:none;font-size:12.5px;color:var(--text-muted)}
+#tab-flow .ccard .cname{background:none;border:0;border-radius:0;padding:0;min-height:36px;min-width:0;text-align:left;color:var(--accent);font-size:16px}
+#tab-flow .ccard .due{margin:0;padding:0 14px 12px;min-height:0}
+#tab-flow .ccard>.frow{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0;min-height:56px;padding:10px 14px;gap:12px;background:transparent;border-radius:0;border-top:1px solid var(--line)}
+#tab-flow .ccard>.frow b{margin-left:auto;font-size:22px}
+#tab-flow .ccard .grip.off{display:none}
+#tab-flow .ccard .pair{gap:0;border-top:1px solid var(--line)}
+#tab-flow .ccard .pair .frow{margin:0;padding:10px 14px;min-height:76px;background:transparent;border-radius:0}
+#tab-flow .ccard .pair .frow+.frow{border-left:1px solid var(--line)}
+#tab-flow .ccard .pair .frow span{padding:0}
+#tab-flow .ccard .frow.sel,#tab-flow .ccard .frow.over{background:var(--accent-soft)}
+#tab-flow .ccard>.btn-text{width:100%;border-top:1px solid var(--line);border-radius:0}
 </style>
 </head>
 <body>
@@ -2985,10 +2999,12 @@ function renderFlow() {
     <div class="card fcard">${head(tr("My money", "我的钱"), )}<div class="fsrc">${["bank", "cash", "petty", ...(b.boss > 0 ? ["boss"] : [])].map(k => `<div class="ewrow">${row(k, acctName(k), b[k], b[k] > 0, hints[k])}${k === "cash" ? `<button type="button" class="btn btn-ghost btn-sm" data-act="set">${tr("Edit", "改")}</button>` : "<span></span>"}</div>`).join("")}</div></div>
     <div class="card fcard">${head("eWallet", `<button type="button" class="btn btn-ghost btn-sm" data-wallets>${tr("Manage", "管理")}</button>`)}<div class="fsrc ew">${wallets.map(w => `<div class="ewrow">${row(w.id, w.name, b[w.id], b[w.id] > 0)}<button type="button" class="btn btn-ghost btn-sm" data-act="ewset" data-id="${w.id}">${tr("Edit", "改")}</button></div>`).join("")}</div></div>
     <div class="card fcard">${head(tr("Credit cards", "信用卡"), `<button type="button" class="btn btn-tint btn-sm" data-act="card">${tr("+ Card", "+ 卡片")}</button>`)}
-    ${state.accounts.cards.map(c => { const v = b.cards[c.id]; return `<div class="fcardin"><div class="fhead"><button type="button" class="cname" data-act="card" data-id="${c.id}">${escapeHtml(c.name)}</button><small class="label-muted">${tr(`Statement day ${c.statementDay}`, `账单日 ${c.statementDay} 号`)}</small></div>
+    ${state.accounts.cards.map(c => { const v = b.cards[c.id], cur = r2(-v.cc_curr) || 0, nxt = r2(-v.cc_next) || 0;
+      const idle = !cur && !nxt && !(flowPick && ["cc_all", "cc_curr", "cc_next"].some(k => validTarget(flowPick, `${k}|${c.id}`, b)));
+      return `<div class="ccard"><div class="chead"><button type="button" class="cname" data-act="card" data-id="${c.id}">${escapeHtml(c.name)}</button><small>${tr(`Statement day ${c.statementDay}`, `账单日 ${c.statementDay} 号`)}</small></div>
       ${dueLine(c, -v.cc_curr)}
-      ${row(`cc_all|${c.id}`, tr("Outstanding", "欠款总额"), r2(-v.cc_curr - v.cc_next) || 0)}
-      <div class="pair">${row(`cc_curr|${c.id}`, tr("Current", "本期") + "<br>" + stmtDate(c.statementDay, 0), r2(-v.cc_curr) || 0)}${row(`cc_next|${c.id}`, tr("Next", "下期") + "<br>" + stmtDate(c.statementDay, 1), r2(-v.cc_next) || 0)}</div>
+      ${idle ? "" : `${row(`cc_all|${c.id}`, tr("Outstanding", "欠款总额"), r2(cur + nxt))}
+      <div class="pair">${row(`cc_curr|${c.id}`, tr("Current", "本期") + "<br>" + stmtDate(c.statementDay, 0), cur)}${row(`cc_next|${c.id}`, tr("Next", "下期") + "<br>" + stmtDate(c.statementDay, 1), nxt)}</div>`}
       ${v.cc_next < 0 ? `<button type="button" class="btn btn-text" data-act="roll" data-id="${c.id}">${tr("Roll next into current", "下期滚入本期")}</button>` : ""}</div>`; }).join("")}</div>
     <div class="card fcard" id="predictCard"></div>`;
   pulseKey = "";
