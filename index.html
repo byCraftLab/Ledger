@@ -3730,7 +3730,7 @@ if (!state.name && !readKey(WELCOME_KEY)) { $("welcomeFundWrap").classList.toggl
 </script>
 <script>
 (function holdToSave() {
-  const SEL = ".modal-backdrop form button[type=submit], #cfOk, #saveBudgetBtn, #saveNameBtn, #saveInitialFundBtn, #savePresetBtn, #gdAdd, [data-act=roll], #walletRows .btn-danger-ghost";
+  const SEL = "#acctForm button[type=submit], #cardForm button[type=submit], #cfOk, #saveInitialFundBtn, [data-act=roll], #walletRows .btn-danger-ghost";
   let btn = null, timer = 0, pass = null, done = 0;
   const hit = (e) => e.target.closest && e.target.closest(SEL);
   const stop = () => { clearTimeout(timer); if (btn) btn.classList.remove("on"); btn = null; };
