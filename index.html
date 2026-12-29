@@ -796,6 +796,9 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
 #claimList{box-shadow:inset 0 0 0 1.5px var(--accent);margin-bottom:12px}
 #reimbAmt{font-size:20px;font-weight:700}
 #reimbHint:empty{display:none}
+#confirmModal .row-2>*{min-width:0;height:auto;min-height:50px;white-space:normal;line-height:1.25;padding:8px 10px}
+#reimbBox>*{min-width:0;max-width:100%;margin:0}
+#reimbDate{display:block;width:100%;line-height:48px;text-align:left}
 </style>
 </head>
 <body>
@@ -955,7 +958,7 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
 <div class="modal-backdrop" id="editTxModal"><div class="sheet">
   <div class="section-title"><span>Edit Entry</span><button type="button" class="btn btn-sm close" id="closeEditTxModal" aria-label="Close"><svg class="x-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <form id="editTxForm" class="form-grid">
-    <div id="reimbBox" class="hidden"><b class="rtitle" data-zh="报销">Claim reimbursement</b><label class="label-muted" for="reimbAmt" data-zh="实际收到 (RM)">Amount received (RM)</label><input type="number" inputmode="decimal" min="0.01" step="0.01" id="reimbAmt" /><small class="label-muted" id="reimbHint"></small><span class="label-muted" data-zh="钱进哪里？">Paid back into</span><div id="reimbChips" role="group"></div><select id="reimbTo" class="hidden" aria-hidden="true"></select><button type="button" class="btn btn-glow" id="reimbBtn"></button></div>
+    <div id="reimbBox" class="hidden"><b class="rtitle" data-zh="报销">Claim reimbursement</b><label class="label-muted" for="reimbAmt" data-zh="实际收到 (RM)">Amount received (RM)</label><input type="number" inputmode="decimal" min="0.01" step="0.01" id="reimbAmt" /><small class="label-muted" id="reimbHint"></small><label class="label-muted" for="reimbDate" data-zh="报销日期">Reimbursement date</label><input type="date" id="reimbDate" /><span class="label-muted" data-zh="钱进哪里？">Paid back into</span><div id="reimbChips" role="group"></div><select id="reimbTo" class="hidden" aria-hidden="true"></select><button type="button" class="btn btn-glow" id="reimbBtn"></button></div>
     <input type="hidden" id="editTxId" />
     <div class="seg" data-seg="editTxType" role="group" aria-label="Type"><button type="button" data-v="expense" class="active">Expense (-)</button><button type="button" data-v="income">Income (+)</button></div>
     <select id="editTxType" class="hidden" aria-hidden="true"><option value="expense">Expense (-)</option><option value="income">Income (+)</option></select>
@@ -3069,9 +3072,11 @@ $("reimbBtn").addEventListener("click", () => {
   const c = state.transactions.find(t => t.id === $("editTxId").value && t.type === "expense" && t.claimStatus !== "settled" && (t.work || t.claimStatus === "pending")); if (!c) return;
   const got = r2(parseFloat($("reimbAmt").value)), to = $("reimbTo").value;
   if (!(got > 0)) return toast(tr("Enter the amount received", "请输入收到的金额"));
+  const when = $("reimbDate").value || todayISO();
+  if (when < c.date) return toast(tr("Date is before the expense date", "日期早于支出日期"));
   const extra = r2(got - c.amount);
-  if (extra > 0) state.transactions.push({ id: uid("tx"), type: "income", amount: extra, category: "Claim Reimbursement", date: todayISO(), note: tr("Claim extra", "报销多出"), work: false, acct: to, extraFor: c.id });
-  c.claimStatus = "settled"; $("editTxModal").classList.remove("open"); addMove("claim", to, Math.min(got, c.amount), { claimId: c.id });
+  if (extra > 0) state.transactions.push({ id: uid("tx"), type: "income", amount: extra, category: "Claim Reimbursement", date: when, note: tr("Claim extra", "报销多出"), work: false, acct: to, extraFor: c.id });
+  c.claimStatus = "settled"; $("editTxModal").classList.remove("open"); addMove("claim", to, Math.min(got, c.amount), { claimId: c.id, date: when });
 });
 function rollStatement(id) {
   const owed = r2(-balancesOf(state).cards[id].cc_next); if (!(owed > 0)) return;
@@ -3138,14 +3143,14 @@ window.openEditTx = (id) => {
   if (isMove(tx)) return window.deleteTx(id);
   if (tx.claimStatus === "settled") {
     const back = state.transactions.find(t => t.claimId === tx.id);
-    return askConfirm(tr("Already reimbursed", "已报销"), back ? `${formatRM(r2(back.amount + state.transactions.filter(t => t.extraFor === tx.id).reduce((n, t) => n + t.amount, 0)))} → ${acctName(back.to)} · ${fmtD(back.date)}` : "", back ? tr("Undo reimbursement", "撤销报销") : "OK", back ? () => undoEntry(back.id) : null);
+    return askConfirm(tr("Already reimbursed", "已报销"), back ? `${formatRM(r2(back.amount + state.transactions.filter(t => t.extraFor === tx.id).reduce((n, t) => n + t.amount, 0)))} → ${acctName(back.to)} · ${new Date(back.date + "T00:00").toLocaleDateString(tr("en-GB", "zh-CN"), { day: "numeric", month: "short", year: "numeric" })}` : "", back ? tr("Undo", "撤销报销") : "OK", back ? () => undoEntry(back.id) : null);
   }
   const canClaim = tx.type === "expense" && (tx.claimStatus === "pending" || tx.work);
   $("reimbBox").classList.toggle("hidden", !canClaim);
   $("reimbTo").innerHTML = ["bank", "cash", ...EW].map(k => `<option value="${k}">${acctName(k)}</option>`).join("");
   $("reimbChips").innerHTML = ["bank", "cash", ...EW].map((k, i) => `<button type="button" data-to="${k}" class="${i ? "" : "on"}" aria-pressed="${!i}">${acctName(k)}</button>`).join("");
   document.querySelector('[data-seg="editTxType"]')?.classList.toggle("hidden", canClaim);
-  $("reimbAmt").value = Number(tx.amount).toFixed(2); reimbPreview(Number(tx.amount));
+  $("reimbDate").value = todayISO(); $("reimbAmt").value = Number(tx.amount).toFixed(2); reimbPreview(Number(tx.amount));
   $("reimbBtn").textContent = tr("Mark reimbursed", "标记已报销");
   $("editTxAcct").value = String(tx.acct || "bank").startsWith("cc_") ? "cc" : tx.acct || "bank";
   $("editTxCard").innerHTML = state.accounts.cards.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
