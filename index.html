@@ -799,6 +799,15 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
 #confirmModal .row-2>*{min-width:0;height:auto;min-height:50px;white-space:normal;line-height:1.25;padding:8px 10px}
 #reimbBox>*{min-width:0;max-width:100%;margin:0}
 #reimbDate{display:block;width:100%;line-height:48px;text-align:left}
+.fico{flex:none;width:38px;height:38px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.fico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.frow span small{display:block;font-size:12px;color:var(--text-muted);margin-top:2px}
+.fbtns{display:flex;gap:6px}
+.fsrc .frow+.frow{margin-top:2px}
+.dsplit{display:grid;gap:2px;padding:6px 0;border-top:1px solid var(--line)}
+.dsplit>div{display:flex;align-items:center;gap:12px;min-height:52px}
+.dsplit b,.dsplit-ew b{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dsplit-ew{display:flex;gap:12px;padding:8px 0 8px 50px}
 </style>
 </head>
 <body>
@@ -844,6 +853,7 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
         <div class="stat-val cash-big" id="dashTotalCash">RM 0.00</div>
         <div class="meta" id="dashSavedNote"></div>
       </div>
+      <div id="dashSplit"></div>
       <div class="stats-grid stats-2">
         <div class="stat-box"><div class="label-muted">Monthly Income</div><div class="stat-val" id="dashIncome">RM 0.00</div></div>
         <div class="stat-box"><div class="label-muted">Monthly Net</div><div class="stat-val" id="dashNet">RM 0.00</div></div>
@@ -923,8 +933,8 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
       <div class="seg" data-seg="txType" role="group" aria-label="Type"><button type="button" data-v="expense" class="active">Expense (-)</button><button type="button" data-v="income">Income (+)</button></div>
       <select id="txType" class="hidden" aria-hidden="true"><option value="expense">Expense (-)</option><option value="income">Income (+)</option><option value="claim">Claim</option></select>
       <div class="amount-field"><label class="label-muted" for="txAmount">Amount (RM)</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="txAmount" data-label="Amount (RM)" placeholder="0.00" /></div>
-      <div class="seg" data-seg="txAcct" role="group" aria-label="Paid with"><button type="button" data-v="bank" class="active" data-zh="银行">Bank</button><button type="button" data-v="cash" data-zh="现金">Cash</button><button type="button" data-v="cc" data-zh="信用卡">Credit card</button></div>
-      <select id="txAcct" class="hidden" aria-hidden="true"><option value="bank">Bank</option><option value="cash">Cash</option><option value="cc">Card</option></select>
+      <div class="seg" data-seg="txAcct" role="group" aria-label="Paid with"><button type="button" data-v="bank" class="active" data-zh="银行">Bank</button><button type="button" data-v="cash" data-zh="现金">Cash</button><button type="button" data-v="petty" data-zh="零用金">Petty</button><button type="button" data-v="cc" data-zh="信用卡">Credit card</button></div>
+      <select id="txAcct" class="hidden" aria-hidden="true"><option value="bank">Bank</option><option value="cash">Cash</option><option value="petty">Petty Cash</option><option value="cc">Card</option></select>
       <div id="cardPick"></div>
       <p class="hint" id="acctHint"></p>
       <div class="preset-head"><span class="label-muted">Quick fill</span><button type="button" class="btn btn-ghost btn-sm" id="managePresetsBtn">Manage</button></div>
@@ -967,7 +977,7 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
       <div><label class="label-muted">Category</label><select id="editTxCategory"></select></div>
       <div><label class="label-muted">Date</label><input type="date" id="editTxDate" required /></div>
     </div>
-    <div id="editAcctWrap"><label class="label-muted" data-zh="账户">Account</label><select id="editTxAcct"><option value="bank">Bank</option><option value="cash">Cash</option><option value="cc">Credit card</option></select><select id="editTxCard" aria-label="Card"></select></div>
+    <div id="editAcctWrap"><label class="label-muted" data-zh="账户">Account</label><select id="editTxAcct"><option value="bank">Bank</option><option value="cash">Cash</option><option value="petty">Petty Cash</option><option value="cc">Credit card</option></select><select id="editTxCard" aria-label="Card"></select></div>
     <div><label class="label-muted">Note / Merchant</label><input type="text" id="editTxNote" /></div>
     <label class="toggle-row" id="editWorkToggleWrap"><span>Work claim</span><input type="checkbox" id="editTxWork" /></label>
     <button type="submit" class="btn btn-glow">Update Entry</button>
@@ -1378,15 +1388,15 @@ function cleanWallets(list) {
   if (!Array.isArray(list)) return [["ew_tng", "Touch 'n Go"], ["ew_grab", "GrabPay"], ["ew_shopee", "ShopeePay"], ["ew_boost", "Boost"]].map(([id, name], i) => ({ id, name, off: i > 0 }));
   return list.filter(w => w && isEW(w.id) && walletName(w.name)).map(w => ({ id: w.id, name: walletName(w.name), off: Boolean(w.off) }));
 }
-const ACCTS = ["bank", "cash", "cc_curr", "cc_next"];
-const MOVE_FROM = ["bank", "cash", "boss", "cc_curr", "claim"], MOVE_TO = ["bank", "cash", "boss", "cc_curr", "cc_next"];
+const ACCTS = ["bank", "cash", "petty", "cc_curr", "cc_next"];
+const MOVE_FROM = ["bank", "cash", "petty", "boss", "cc_curr", "claim"], MOVE_TO = ["bank", "cash", "petty", "boss", "cc_curr", "cc_next"];
 const isMove = (t) => t.type === "transfer" || t.type === "repayment";
 const isSpend = (t) => t.type === "expense" && !t.claimStatus;      // personal consumption only
 const r2 = (n) => Math.round(n * 100) / 100 || 0;
 function balancesOf(data) {          // signed assets: card debt is negative; the sum equals Total Cash
   const a = cleanAccounts(data.accounts), cards = {};
   for (const c of a.cards) cards[c.id] = { cc_curr: -c.cc_curr, cc_next: -c.cc_next };
-  const b = { bank: Math.max(0, Number(data.initialFund) || 0) - a.cash.opening, cash: a.cash.opening, boss: 0 };
+  const b = { bank: Math.max(0, Number(data.initialFund) || 0) - a.cash.opening, cash: a.cash.opening, petty: 0, boss: 0 };
   for (const w of a.wallets) b[w.id] = 0;
   for (const t of data.transactions || []) {
     const v = Number(t.amount) || 0, card = cards[t.card] || cards[a.cards[0].id];
@@ -1437,10 +1447,10 @@ function cleanAccounts(a) {
   return { cash: { opening: num(x.cash && x.cash.opening) }, cards, wallets: cleanWallets(x.wallets) };
 }
 // "bank" | "cash" | "card:<id>"; anything unknown falls back to bank
-const cleanPay = (v, accounts) => (v === "cash" || isEW(v) || accounts.cards.some(c => "card:" + c.id === v) ? v : "bank");
+const cleanPay = (v, accounts) => (v === "cash" || v === "petty" || isEW(v) || accounts.cards.some(c => "card:" + c.id === v) ? v : "bank");
 function payFields(pay, date, accounts) {
   const c = accounts && accounts.cards.find(x => "card:" + x.id === pay);
-  return c ? { acct: cardBucket(date, c.statementDay, todayISO()), card: c.id } : { acct: pay === "cash" || isEW(pay) ? pay : "bank" };
+  return c ? { acct: cardBucket(date, c.statementDay, todayISO()), card: c.id } : { acct: pay === "cash" || pay === "petty" || isEW(pay) ? pay : "bank" };
 }
 function normalizeState(d) {
   if (!d || typeof d !== "object" || !Array.isArray(d.transactions)) return null;
@@ -2573,6 +2583,8 @@ function renderDashboard() {
   setMoney("dashExpense", m.expense);
   $("dashTotalCash").className = "stat-val" + (totalCash >= 0 ? "" : " red");
   setMoney("dashTotalCash", totalCash);
+  const ewSum = r2(Object.keys(bal).filter(isEW).reduce((n, k) => n + bal[k], 0));
+  $("dashSplit").innerHTML = `<div class="dsplit">${["bank", "cash", "petty"].map(k => `<div>${acctIcon(k)}<span>${acctName(k)}</span><b class="${bal[k] < 0 ? "red" : ""}">${formatRM(bal[k])}</b></div>`).join("")}</div>${ewSum ? `<div class="dsplit-ew"><span>eWallet</span><b>${formatRM(ewSum)}</b></div>` : ""}<p class="hint">${tr("Actual account balances, before goals and card dues", "各账户实际余额（未扣目标和卡账）")}</p>`;
   setMoney("dashIncome", m.income);
   $("dashNet").className = "stat-val " + (m.net >= 0 ? "green" : "red");
   setMoney("dashNet", m.net);
@@ -2895,7 +2907,7 @@ function renderAll() {
 }
 
 /* ---------- Flow: sorting desk ---------- */
-const acctName = (k) => ({ bank: tr("Bank", "银行"), cash: tr("Cash", "现金"), boss: tr("Boss cash", "老板返款"), claim: tr("Claim", "垫资"), cc_curr: tr("Card · current", "信用卡本期"), cc_next: tr("Card · next", "信用卡下期"), ...EWALLETS }[k] || k);
+const acctName = (k) => ({ bank: tr("Bank", "银行"), cash: tr("Cash", "现金"), petty: tr("Petty Cash", "零用金"), boss: tr("Boss cash", "老板返款"), claim: tr("Claim", "垫资"), cc_curr: tr("Card · current", "信用卡本期"), cc_next: tr("Card · next", "信用卡下期"), ...EWALLETS }[k] || k);
 const cardOf = (id) => { const l = state.accounts.cards; return l.find(c => c.id === id) || l[0]; };
 const cardName = (id) => cardOf(id).name;
 const acctLabel = (k, card) => (k === "cc_all" ? `${escapeHtml(cardName(card))} ${tr("outstanding", "欠款总额")}` : String(k).startsWith("cc_") ? `${escapeHtml(cardName(card))} ${k === "cc_curr" ? tr("current", "本期") : tr("next", "下期")}` : acctName(k));
@@ -2938,25 +2950,30 @@ function stmtDate(day, offset) {
   const d = new Date(first.getFullYear(), first.getMonth(), Math.min(day, new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()));
   return d.toLocaleDateString(tr("en-GB", "zh-CN"), { day: "numeric", month: tr("short", "long"), year: "numeric" });
 }
+const ACCT_ICON = { bank: "M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18", cash: "M3 7h18v10H3zM12 14.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z", petty: "M5 9h14l-1.5 11h-11zM9 9a3 3 0 016 0", boss: "M4 8h16v11H4zM9 8V5h6v3" };
+const acctIcon = (k) => `<i class="fico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${ACCT_ICON[k]}"/></svg></i>`;
 function renderFlow() {
   const b = balancesOf(state);
   if (flowPick && !(b[flowPick] > 0)) flowPick = "";
-  const row = (k, label, v, src) => {
+  const row = (k, label, v, src, hint) => {
     const cls = (flowPick === k ? " sel" : flowPick ? (validTarget(flowPick, k, b) ? " can" : " dim") : "") + (pulseKey === k ? " pulse" : "");
-    return `<button type="button" class="frow${cls}" data-k="${k}"><span>${label}</span><b class="${v < 0 ? "red" : ""}">${formatRM(v)}</b>${src ? `<i class="grip" aria-hidden="true">⠿</i>` : ""}</button>`;
+    return `<button type="button" class="frow${cls}" data-k="${k}">${ACCT_ICON[k] ? acctIcon(k) : ""}<span>${label}${hint ? `<small>${hint}</small>` : ""}</span><b class="${v < 0 ? "red" : ""}">${formatRM(v)}</b>${src ? `<i class="grip" aria-hidden="true">⠿</i>` : `<i class="grip off" aria-hidden="true"></i>`}</button>`;
   };
   const total = computeTotalCash(state), due = r2(-b.cc_curr - b.cc_next);
+  const head = (title, btns = "") => `<div class="fhead"><h2>${title}</h2><div class="fbtns">${btns}</div></div>`;
+  const hints = { bank: tr("Savings and transfers", "银行户口"), cash: tr("In your wallet", "身上的现金"), petty: tr("Small daily spending", "小额日常开销"), boss: tr("Returned by boss", "老板还的钱") };
+  const wallets = state.accounts.wallets.filter(w => !w.off || b[w.id]);
   $("flowDesk").innerHTML = `<div class="card fnet"><span class="label-muted">${tr("Total after card dues", "扣除卡账后总现金")}</span><b class="${total < 0 ? "red" : ""}">${formatRM(total)}</b><div class="fsub"><span>${tr("Card to pay", "信用卡待还")}</span><strong>${formatRM(due)}</strong></div></div>
-    <div class="card fcard" id="predictCard"></div>
-    <div class="card fcard"><div class="fhead"><h2>${tr("My money", "我的钱")}</h2><button type="button" class="btn btn-ghost btn-sm" data-act="set">${tr("Set cash", "设置现金")}</button></div><div class="fsrc">${["bank", "cash", ...(b.boss > 0 ? ["boss"] : [])].map(k => row(k, acctName(k), b[k], b[k] > 0)).join("")}</div></div>
-    <p class="fguide${flowPick ? " on" : ""}" aria-live="polite">${flowPick ? tr("Now tap where it goes", "点一下目的地") : tr("Drag ⠿ to pay, or tap money then a target", "拖动 ⠿ 还款，或先点钱再点目标")}</p>
-    <div class="card fcard"><div class="fhead"><h2>${tr("Account", "账户")}</h2><button type="button" class="btn btn-tint btn-sm" data-act="card">${tr("+ Card", "+ 卡片")}</button><button type="button" class="btn btn-ghost btn-sm" data-wallets>eWallet ✎</button></div>
-    <div class="fsrc ew">${state.accounts.wallets.filter(w => !w.off || b[w.id]).map(w => row(w.id, w.name, b[w.id], b[w.id] > 0)).join("")}</div>
+    <p class="fguide${flowPick ? " on" : ""}" aria-live="polite">${flowPick ? tr(`Moving from ${acctName(flowPick)}. Tap where it goes`, `从「${acctName(flowPick)}」转出，请点目的地`) : tr("To move money: tap where it comes from, then where it goes", "转钱两步：先点「从哪里」，再点「去哪里」")}</p>
+    <div class="card fcard">${head(tr("My money", "我的钱"), `<button type="button" class="btn btn-ghost btn-sm" data-act="set">${tr("Set cash", "设置现金")}</button>`)}<div class="fsrc">${["bank", "cash", "petty", ...(b.boss > 0 ? ["boss"] : [])].map(k => row(k, acctName(k), b[k], b[k] > 0, hints[k])).join("")}</div></div>
+    <div class="card fcard">${head("eWallet", `<button type="button" class="btn btn-ghost btn-sm" data-wallets>${tr("Manage", "管理")}</button>`)}<div class="fsrc ew">${wallets.map(w => row(w.id, w.name, b[w.id], b[w.id] > 0)).join("")}</div></div>
+    <div class="card fcard">${head(tr("Credit cards", "信用卡"), `<button type="button" class="btn btn-tint btn-sm" data-act="card">${tr("+ Card", "+ 卡片")}</button>`)}
     ${state.accounts.cards.map(c => { const v = b.cards[c.id]; return `<div class="fcardin"><div class="fhead"><button type="button" class="cname" data-act="card" data-id="${c.id}">${escapeHtml(c.name)}</button><small class="label-muted">${tr(`Statement day ${c.statementDay}`, `账单日 ${c.statementDay} 号`)}</small></div>
       ${dueLine(c, -v.cc_curr)}
       ${row(`cc_all|${c.id}`, tr("Outstanding", "欠款总额"), r2(-v.cc_curr - v.cc_next) || 0)}
       <div class="pair">${row(`cc_curr|${c.id}`, tr("Current", "本期") + "<br>" + stmtDate(c.statementDay, 0), r2(-v.cc_curr) || 0)}${row(`cc_next|${c.id}`, tr("Next", "下期") + "<br>" + stmtDate(c.statementDay, 1), r2(-v.cc_next) || 0)}</div>
-      ${v.cc_next < 0 ? `<button type="button" class="btn btn-text" data-act="roll" data-id="${c.id}">${tr("Roll next into current", "下期滚入本期")}</button>` : ""}</div>`; }).join("")}</div>`;
+      ${v.cc_next < 0 ? `<button type="button" class="btn btn-text" data-act="roll" data-id="${c.id}">${tr("Roll next into current", "下期滚入本期")}</button>` : ""}</div>`; }).join("")}</div>
+    <div class="card fcard" id="predictCard"></div>`;
   pulseKey = "";
   renderPredict(b);
   const claims = state.transactions.filter(t => t.claimStatus === "pending");
@@ -3147,8 +3164,8 @@ window.openEditTx = (id) => {
   }
   const canClaim = tx.type === "expense" && (tx.claimStatus === "pending" || tx.work);
   $("reimbBox").classList.toggle("hidden", !canClaim);
-  $("reimbTo").innerHTML = ["bank", "cash", ...EW].map(k => `<option value="${k}">${acctName(k)}</option>`).join("");
-  $("reimbChips").innerHTML = ["bank", "cash", ...EW].map((k, i) => `<button type="button" data-to="${k}" class="${i ? "" : "on"}" aria-pressed="${!i}">${acctName(k)}</button>`).join("");
+  $("reimbTo").innerHTML = ["bank", "cash", "petty", ...EW].map(k => `<option value="${k}">${acctName(k)}</option>`).join("");
+  $("reimbChips").innerHTML = ["bank", "cash", "petty", ...EW].map((k, i) => `<button type="button" data-to="${k}" class="${i ? "" : "on"}" aria-pressed="${!i}">${acctName(k)}</button>`).join("");
   document.querySelector('[data-seg="editTxType"]')?.classList.toggle("hidden", canClaim);
   $("reimbDate").value = todayISO(); $("reimbAmt").value = Number(tx.amount).toFixed(2); reimbPreview(Number(tx.amount));
   $("reimbBtn").textContent = tr("Mark reimbursed", "标记已报销");
@@ -3178,10 +3195,10 @@ window.handlePayPlanned = (id) => {
   state.planned[i] = updatedPlanned; state.transactions.push(createdTx); renderAll(); toast(`Paid · ${formatRM(createdTx.amount)}`, () => undoEntry(createdTx.id)); playSound("paid");
 };
 function fillPay(id, item) {
-  $(id).innerHTML = [["bank", tr("Pay from bank", "银行支付")], ["cash", tr("Pay in cash", "现金支付")], ...EW.map(k => [k, tr(`Pay by ${EWALLETS[k]}`, `${EWALLETS[k]} 支付`)]), ...state.accounts.cards.map(c => ["card:" + c.id, tr(`Charge to ${c.name}`, `刷 ${c.name}`)])].map(([v, l]) => `<option value="${v}">${escapeHtml(l)}</option>`).join("");
+  $(id).innerHTML = [["bank", tr("Pay from bank", "银行支付")], ["cash", tr("Pay in cash", "现金支付")], ["petty", tr("Pay from petty cash", "零用金支付")], ...EW.map(k => [k, tr(`Pay by ${EWALLETS[k]}`, `${EWALLETS[k]} 支付`)]), ...state.accounts.cards.map(c => ["card:" + c.id, tr(`Charge to ${c.name}`, `刷 ${c.name}`)])].map(([v, l]) => `<option value="${v}">${escapeHtml(l)}</option>`).join("");
   $(id).value = cleanPay(item && item.pay, state.accounts);
 }
-const payTag = (pay) => { const c = state.accounts.cards.find(x => "card:" + x.id === pay); return c ? " · " + escapeHtml(c.name) : pay === "cash" || isEW(pay) ? " · " + acctName(pay) : ""; };
+const payTag = (pay) => { const c = state.accounts.cards.find(x => "card:" + x.id === pay); return c ? " · " + escapeHtml(c.name) : pay === "cash" || pay === "petty" || isEW(pay) ? " · " + acctName(pay) : ""; };
 function openPlannedForm(p) {
   fillPay("plPay", p);
   $("plId").value = p ? p.id : "";
