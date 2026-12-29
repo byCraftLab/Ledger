@@ -641,6 +641,133 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
 .wish .item-sub.sub-wrap{white-space:normal;overflow:visible;text-overflow:clip}
 .wish .nw{white-space:nowrap}
 #wishForm[data-locked="1"] input:disabled,#wishForm[data-locked="1"] select:disabled,#wishForm[data-locked="1"] .chip:disabled{opacity:.6;cursor:default}
+.view-seg{margin-bottom:12px}
+#logModal .save-bar{bottom:0}
+.toast{z-index:80}
+.fcard{padding:6px}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:4px 10px}
+.fhead h2{font-size:15px;margin:0}
+.frow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 10px;border:1px solid transparent;border-radius:18px;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.frow span{flex:1;min-width:0}
+.frow b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.grip{flex:none;width:36px;height:44px;margin:-4px -6px -4px 0;display:grid;place-items:center;color:var(--text-muted);font-style:normal;font-size:18px;touch-action:none;cursor:grab}
+.grip.off{visibility:hidden}
+.frow.sel,.frow.can{border-color:var(--accent-line)}
+.frow.sel,.frow.over{background:var(--accent-soft)}
+.frow.over{border-color:var(--accent)}
+.frow.dim{opacity:.4}
+.frow.pulse{animation:bpulse .8s ease-out}
+@keyframes bpulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.9)}100%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}}
+.flow-ghost{position:fixed;z-index:80;pointer-events:none;margin:0;background:var(--surface);border-color:var(--accent)}
+.fnet{padding:2px 6px 14px}
+.fnet b{display:block;font-size:34px;font-variant-numeric:tabular-nums}
+#claimList .item{display:flex;align-items:center;gap:10px}
+#claimList .item-main{flex:1;min-width:0}
+/* alignment fixes */
+#logModal .save-bar{bottom:calc(-18px - env(safe-area-inset-bottom));margin:0 -16px calc(-18px - env(safe-area-inset-bottom));padding:10px 16px calc(18px + env(safe-area-inset-bottom));background:var(--surface)}
+#logModal .save-bar::before{left:0;right:0;top:-16px;bottom:auto;height:16px;background:linear-gradient(transparent,var(--surface))}
+#logModal .field input[type=date]{min-width:0;padding-left:8px;text-align:left}
+#logModal .group .toggle-row{margin:0;padding:12px 14px;border:0;border-radius:0;background:none;box-shadow:none;gap:12px}
+.fab-glow{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 20px)}
+#tab-dashboard,#tab-ledger,#tab-flow,#tab-recurring{padding-bottom:40px}
+#logModal .save-bar{background:rgb(var(--surface-rgb))}
+#logModal .save-bar::before{background:linear-gradient(transparent,rgb(var(--surface-rgb)))}
+#logModal .field:has(#txDate){flex-wrap:wrap;row-gap:8px;padding-top:10px;padding-bottom:10px}
+#logModal #txDate{flex:1 1 70%;min-width:160px;text-align:right}
+#logModal .day-chip[data-day="0"]{margin-left:auto}
+.cname{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.cname.idle{background:transparent;color:var(--text);border-color:var(--accent-line)}
+#cardPick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#cardPick:empty{display:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pair .frow{flex-direction:column;align-items:flex-start;gap:2px;background:var(--sec-1)}
+.pair .frow.sel,.pair .frow.over{background:var(--accent-soft)}
+.pair .frow span{flex:none;font-size:12px;color:var(--text-muted)}
+/* calmer overview */
+#tab-dashboard .hint,#tab-recurring .hint{display:none}
+#goalList:has(>.empty),#wishList:has(>.empty),#plannedList:has(>.empty),#categoryBreakdown:has(>.empty){display:none}
+/* entry pad: opens out of the + button */
+#logModal{backdrop-filter:none;-webkit-backdrop-filter:none}
+#logModal .sheet{height:100vh;height:100dvh;max-height:none;border-radius:0;background:rgb(var(--surface-rgb));padding-top:calc(14px + env(safe-area-inset-top));animation:padOpen .28s cubic-bezier(.22,1,.36,1)}
+#logModal .sheet::before{display:none}
+@keyframes padOpen{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#logModal .sheet{animation:none}}
+#logModal [data-seg=txType]{order:-4}
+#logModal .amount-field{order:-3;background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:28px;padding:18px 16px 12px;text-align:center}
+#logModal #txAmount{font-size:56px;background:transparent;border:0;box-shadow:none;text-align:center}
+#logModal .log-cash{order:-2;background:none;border:0;box-shadow:none;padding:0}
+#logModal .log-cash>.label-muted,#logModal #logCash{display:none}
+#logModal .log-cash .meta{min-height:0;margin:0}
+#logModal .log-cash::before,#logModal .log-cash::after{display:none}
+#logModal [data-seg=txAcct],#logModal #cardPick,#logModal #acctHint{order:-1}
+#logModal #acctHint:empty{display:none}
+#logModal .tiles{grid-template-columns:repeat(4,1fr)}
+#logModal .tile{background:transparent;box-shadow:none}
+#logModal .tile.active,#logModal .tile[aria-pressed=true]{background:var(--accent-soft)}
+.fcard .fhead .cname{background:none;border:0;border-radius:0;padding:0;min-height:36px;color:var(--accent);font-size:16px}
+.due{display:flex;justify-content:space-between;gap:8px;width:100%;padding:0 10px 10px;border:0;background:none;font:inherit;font-size:12.5px;color:var(--text-muted);text-align:left}
+button.due{cursor:pointer;color:var(--accent);font-weight:650}
+.due.soon b{color:var(--red)}
+.pie-card{gap:12px;padding:14px}
+.pie-card .pie-leg{flex:1;min-width:0;max-width:none}
+.pie-card .pie-leg small{overflow:visible;text-overflow:clip;white-space:nowrap}
+@media (max-width:420px){.pie-card{flex-direction:column;align-items:stretch}.pie-card .pie-wrap{align-self:center}}
+.fcard .fhead .cname{text-align:left;min-width:0;line-height:1.25}
+.fhead small{white-space:nowrap}
+
+/* ============ LIQUID GLASS（删除此段即可还原） ============ */
+:root{--blur:28px;
+--glass-edge:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.09);
+--glass-drop:0 8px 24px rgba(0,0,0,.2);
+--sheen:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.012) 45%,rgba(255,255,255,.025))}
+:root:not([data-mode="day"]){--surface:rgba(var(--surface-rgb),.58)}
+:root[data-mode="day"]{--surface:rgba(255,252,246,.66);
+--glass-edge:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 .5px rgba(120,90,60,.1);
+--glass-drop:0 6px 20px rgba(70,48,22,.09);
+--sheen:linear-gradient(145deg,rgba(255,255,255,.36),rgba(255,255,255,.08) 45%,rgba(255,255,255,.18))}
+.icon-btn,.month-sel,.seg{box-shadow:var(--glass-edge)}
+.seg button.active::before{box-shadow:var(--glass-edge)}
+
+/* 底部导航：悬浮玻璃胶囊（按钮位置不变） */
+.bottom-nav,:root[data-mode="day"] .bottom-nav{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.bottom-nav::before{content:"";position:absolute;z-index:0;pointer-events:none;left:10px;right:10px;top:1px;bottom:calc(env(safe-area-inset-bottom) + 1px);max-width:500px;margin:0 auto;border-radius:30px;
+background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge),var(--glass-drop);
+-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6)}
+:root[data-mode="day"] .bottom-nav::before{background:var(--sheen),rgba(255,252,246,.76)}
+.nav-pill::before{border-radius:24px;background:var(--sheen),var(--accent-soft);box-shadow:var(--glass-edge)}
+
+/* 弹窗：稍微通透，仍保证可读 */
+.sheet,.calc-sheet{background:rgba(var(--surface-rgb),.7);background-image:var(--sheen)}
+:root[data-mode="day"] .sheet,:root[data-mode="day"] .calc-sheet{background-color:rgba(255,252,246,.86)}
+#logModal .sheet{background:rgb(var(--surface-rgb))}
+.toast{box-shadow:var(--glass-edge),var(--glass-drop)}
+
+.card,.group,.tile,.search,.filter-sel,#txList>.empty{-webkit-backdrop-filter:blur(var(--blur)) saturate(1.5);backdrop-filter:blur(var(--blur)) saturate(1.5)}
+
+/* 无障碍：系统开启“降低透明度”时改为实底 */
+@media (prefers-reduced-transparency:reduce){
+:root:not([data-mode="day"]),:root[data-mode="day"]{--surface:rgb(var(--surface-rgb))}
+.bottom-nav::before,:root[data-mode="day"] .bottom-nav::before,.sheet,.calc-sheet{background:rgb(var(--surface-rgb));-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* ============ FLOW 重新设计 ============ */
+#tab-flow .card{margin-bottom:12px}
+#tab-flow .fnet{padding:20px 18px 16px;text-align:left}
+#tab-flow .fnet b{font-size:40px;font-weight:750;letter-spacing:-.03em;line-height:1.2;margin-top:2px}
+.fsub{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--text-muted)}
+.fsub strong{color:var(--text);font-variant-numeric:tabular-nums}
+#tab-flow .fcard{padding:10px}
+#tab-flow .fhead{padding:0 6px 6px;min-height:44px}
+.fsrc,#tab-flow .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fsrc .frow,#tab-flow .pair .frow{position:relative;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0;min-height:84px;padding:12px;background:var(--sec-1)}
+.fsrc .frow:nth-child(3){grid-column:1/-1}
+.fsrc .frow span,#tab-flow .pair .frow span{flex:none;font-size:12.5px;color:var(--text-muted);padding-right:26px}
+#tab-flow .frow b{font-size:clamp(15px,4.8vw,20px)}
+#tab-flow .frow .grip{position:absolute;top:2px;right:2px;margin:0}
+#tab-flow .frow.sel,#tab-flow .frow.over{background:var(--accent-soft)}
+#tab-flow .frow.can{border-style:dashed;border-color:var(--accent)}
+.fguide{margin:2px 0 14px;padding:10px 14px;border-radius:999px;text-align:center;font-size:12.5px;color:var(--text-muted);border:1px dashed var(--border-strong)}
+.fguide.on{color:var(--accent);background:var(--accent-soft);border-color:var(--accent-line);font-weight:650}
+#tab-flow .due{padding:2px 8px 10px}
 </style>
 </head>
 <body>
@@ -667,6 +794,7 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
   </header>
 
   <section id="tab-dashboard">
+    <div class="seg view-seg"><button type="button" data-go="dashboard" class="active" data-zh="概况">Summary</button><button type="button" data-go="ledger" class="" data-zh="账本">Ledger</button></div>
     <div id="backupNotice"></div>
     <div class="card hero">
       <div class="label-muted" id="spentLabel">Monthly Spending</div>
@@ -706,32 +834,8 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
     <div class="card" id="categoryBreakdown"></div>
   </section>
 
-  <section id="tab-log" class="hidden">
-    <form id="txForm" class="form-grid">
-      <div class="card log-cash">
-        <div class="label-muted"><span id="logCashLbl">Total Cash</span> <span id="logCashSub" style="font-size:12px">(incl. saving goals)</span></div>
-        <div class="stat-val cash-big" id="logCash">RM 0.00</div>
-        <div class="meta" id="logPreview"></div>
-      </div>
-      <div class="seg" data-seg="txType" role="group" aria-label="Type"><button type="button" data-v="expense" class="active">Expense (-)</button><button type="button" data-v="income">Income (+)</button></div>
-      <select id="txType" class="hidden" aria-hidden="true"><option value="expense">Expense (-)</option><option value="income">Income (+)</option></select>
-      <div class="amount-field"><label class="label-muted" for="txAmount">Amount (RM)</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="txAmount" data-label="Amount (RM)" placeholder="0.00" /></div>
-      <div class="preset-head"><span class="label-muted">Quick fill</span><button type="button" class="btn btn-ghost btn-sm" id="managePresetsBtn">Manage</button></div>
-      <div class="preset-list" id="presetList"></div>
-      <div class="field-title"><span>Category</span><b id="catName"></b></div>
-      <div class="tiles" id="catTiles" role="group" aria-label="Category"></div>
-      <select id="txCategory" class="hidden" aria-hidden="true"></select>
-      <div class="group">
-        <div class="field"><span>Date</span><input type="date" id="txDate" aria-label="Date" required /><button type="button" class="day-chip" data-day="0">Today</button><button type="button" class="day-chip" data-day="1">Yesterday</button></div>
-        <label class="field"><span>Note</span><input type="text" id="txNote" aria-label="Note or merchant" placeholder="Lunch, Petrol…" /></label>
-        <label class="toggle-row" id="workToggleWrap"><span><span style="font-size:15px;font-weight:600">Work Purpose</span><span class="meta">Mark if related to work / business claim</span></span><input type="checkbox" id="txWork" /></label>
-      </div>
-      <button type="button" class="btn btn-text" id="savePresetBtn">Save as preset</button>
-      <div class="save-bar"><button type="submit" class="btn btn-glow btn-block">Save Entry</button></div>
-    </form>
-  </section>
-
   <section id="tab-ledger" class="hidden">
+    <div class="seg view-seg"><button type="button" data-go="dashboard" class="" data-zh="概况">Summary</button><button type="button" data-go="ledger" class="active" data-zh="账本">Ledger</button></div>
     <div class="filters">
       <input type="text" class="search" id="ledgerSearch" placeholder="Search note, category or amount" aria-label="Search transactions" autocomplete="off" />
       <div class="row-2">
@@ -748,6 +852,11 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
     <div id="ledgerPie"></div>
     <div id="txSummary"></div>
     <div id="txList"></div>
+  </section>
+
+  <section id="tab-flow" class="hidden">
+    <div id="flowDesk"></div>
+    <div id="claimWrap"><div class="head"><h2 data-zh="老板垫资">Boss claims</h2></div><div class="card" id="claimList"></div></div>
   </section>
 
   <section id="tab-recurring" class="hidden">
@@ -768,11 +877,52 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
 <nav class="bottom-nav">
   <span class="nav-pill" id="navPill"></span>
   <button class="nav-btn active" data-tab="dashboard"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span data-zh="总览">Overview</span></button>
-  <button class="nav-btn" data-tab="log"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8V16M8 12H16"/></svg><span data-zh="记账">Log</span></button>
-  <button class="nav-btn" data-tab="ledger"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-3-2-3 2-3-2-3 2V4z"/><path d="M9 8h6M9 12h6"/></svg><span data-zh="账本">Ledger</span></button>
+  <button class="nav-btn" data-tab="flow"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h14l-3-3M20 17H6l3 3"/></svg><span data-zh="分拣">Flow</span></button>
   <button class="nav-btn" data-tab="recurring"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span data-zh="分期">Terms</span></button>
 </nav>
 
+<div class="modal-backdrop" id="logModal"><div class="sheet">
+  <div class="section-title"><span data-zh="记一笔">Add entry</span><button type="button" class="btn btn-sm close" data-close="logModal" aria-label="Close"><svg class="x-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <form id="txForm" class="form-grid">
+      <div class="card log-cash">
+        <div class="label-muted"><span id="logCashLbl">Total Cash</span> <span id="logCashSub" style="font-size:12px">(incl. saving goals)</span></div>
+        <div class="stat-val cash-big" id="logCash">RM 0.00</div>
+        <div class="meta" id="logPreview"></div>
+      </div>
+      <div class="seg" data-seg="txType" role="group" aria-label="Type"><button type="button" data-v="expense" class="active">Expense (-)</button><button type="button" data-v="income">Income (+)</button><button type="button" data-v="claim" data-zh="垫资">Claim</button></div>
+      <select id="txType" class="hidden" aria-hidden="true"><option value="expense">Expense (-)</option><option value="income">Income (+)</option><option value="claim">Claim</option></select>
+      <div class="amount-field"><label class="label-muted" for="txAmount">Amount (RM)</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="txAmount" data-label="Amount (RM)" placeholder="0.00" /></div>
+      <div class="seg" data-seg="txAcct" role="group" aria-label="Paid with"><button type="button" data-v="bank" class="active" data-zh="银行">Bank</button><button type="button" data-v="cash" data-zh="现金">Cash</button><button type="button" data-v="cc" data-zh="信用卡">Credit card</button></div>
+      <select id="txAcct" class="hidden" aria-hidden="true"><option value="bank">Bank</option><option value="cash">Cash</option><option value="cc">Card</option></select>
+      <div id="cardPick"></div>
+      <p class="hint" id="acctHint"></p>
+      <div class="preset-head"><span class="label-muted">Quick fill</span><button type="button" class="btn btn-ghost btn-sm" id="managePresetsBtn">Manage</button></div>
+      <div class="preset-list" id="presetList"></div>
+      <div class="field-title"><span>Category</span><b id="catName"></b></div>
+      <div class="tiles" id="catTiles" role="group" aria-label="Category"></div>
+      <select id="txCategory" class="hidden" aria-hidden="true"></select>
+      <div class="group">
+        <div class="field"><span>Date</span><input type="date" id="txDate" aria-label="Date" required /><button type="button" class="day-chip" data-day="0">Today</button><button type="button" class="day-chip" data-day="1">Yesterday</button></div>
+        <label class="field"><span>Note</span><input type="text" id="txNote" aria-label="Note or merchant" placeholder="Lunch, Petrol…" /></label>
+        <label class="toggle-row" id="workToggleWrap"><span><span style="font-size:15px;font-weight:600">Work Purpose</span><span class="meta">Mark if related to work / business claim</span></span><input type="checkbox" id="txWork" /></label>
+      </div>
+      <button type="button" class="btn btn-text" id="savePresetBtn">Save as preset</button>
+      <div class="save-bar"><button type="submit" class="btn btn-glow btn-block">Save Entry</button></div>
+    </form>
+</div></div>
+<div class="modal-backdrop" id="moveModal"><div class="sheet">
+  <div class="section-title"><span data-zh="资金划转">Move money</span><button type="button" class="btn btn-sm close" data-close="moveModal" aria-label="Close"><svg class="x-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <form id="moveForm" class="form-grid"><p class="hint" id="moveRoute"></p><div><label class="label-muted" data-zh="金额 (RM)">Amount (RM)</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="moveAmount" data-label="Amount (RM)" /></div><button type="submit" class="btn btn-glow" data-zh="确认划转">Confirm move</button></form>
+</div></div>
+<div class="modal-backdrop" id="acctModal"><div class="sheet">
+  <div class="section-title"><span data-zh="账户余额">Account balances</span><button type="button" class="btn btn-sm close" data-close="acctModal" aria-label="Close"><svg class="x-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <form id="acctForm" class="form-grid"><div><label class="label-muted" data-zh="手头现金（实际金额）">Cash on hand now</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="acCash" data-label="Cash on hand" /></div><button type="submit" class="btn btn-glow" data-zh="保存">Save</button></form>
+</div></div>
+
+<div class="modal-backdrop" id="cardModal"><div class="sheet">
+  <div class="section-title"><span data-zh="信用卡">Credit card</span><button type="button" class="btn btn-sm close" data-close="cardModal" aria-label="Close">✕</button></div>
+  <form id="cardForm" class="form-grid"><div><label class="label-muted" data-zh="卡片名称">Card name</label><input type="text" id="cdName" maxlength="24" placeholder="Maybank Visa" /></div><div><label class="label-muted" data-zh="账单日 (1–31)">Statement day (1–31)</label><input type="number" id="cdDay" min="1" max="31" /></div><div><label class="label-muted" data-zh="还款日 (1–31，可留空)">Payment due day (1–31, optional)</label><input type="number" id="cdDue" min="1" max="31" /></div><div><label class="label-muted" data-zh="本期待还">Current statement owed</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="cdCurr" data-label="Current statement owed" /></div><div><label class="label-muted" data-zh="下期未出账">Next statement owed</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="cdNext" data-label="Next statement owed" /></div><button type="submit" class="btn btn-glow" data-zh="保存">Save</button><button type="button" class="btn btn-danger-ghost" id="cdDelete" data-zh="删除卡片">Delete card</button></form>
+</div></div>
 <!-- EDIT TX MODAL -->
 <div class="modal-backdrop" id="editTxModal"><div class="sheet">
   <div class="section-title"><span>Edit Entry</span><button type="button" class="btn btn-sm close" id="closeEditTxModal" aria-label="Close"><svg class="x-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -785,6 +935,7 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
       <div><label class="label-muted">Category</label><select id="editTxCategory"></select></div>
       <div><label class="label-muted">Date</label><input type="date" id="editTxDate" required /></div>
     </div>
+    <div id="editAcctWrap"><label class="label-muted" data-zh="账户">Account</label><select id="editTxAcct"><option value="bank">Bank</option><option value="cash">Cash</option><option value="cc">Credit card</option></select><select id="editTxCard" aria-label="Card"></select></div>
     <div><label class="label-muted">Note / Merchant</label><input type="text" id="editTxNote" /></div>
     <label class="toggle-row" id="editWorkToggleWrap"><span>Work Purpose</span><input type="checkbox" id="editTxWork" /></label>
     <button type="submit" class="btn btn-glow">Update Entry</button>
@@ -802,7 +953,7 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
       <input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="plAmount" data-label="Amount (RM)" placeholder="Amount (RM)" />
       <input type="date" id="plDueDate" required />
     </div>
-    <select id="plCategory"></select>
+    <select id="plCategory"></select><select id="plPay" aria-label="Pay with"></select>
     <label class="toggle-row"><span>Work Purpose</span><input type="checkbox" id="plWork" /></label>
     <button type="submit" class="btn btn-glow" id="plSubmitBtn">Save Planned Outlay</button>
     <button type="button" class="btn btn-danger-ghost hidden" id="plDelete">Delete plan</button>
@@ -816,7 +967,7 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
         <input type="text" id="recTitle" placeholder="Title (e.g. Phone Installment, Gym)" required />
         <div class="form-grid">
           <input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="recAmount" data-label="Amount (RM)" placeholder="Amount (RM)" />
-          <select id="recCategory"></select>
+          <select id="recCategory"></select><select id="recPay" aria-label="Pay with"></select>
         </div>
         <div class="row-2">
           <div><label class="label-muted">Total Terms (0 = Open)</label><input type="number" inputmode="numeric" id="recTotalTerms" min="0" value="0" /></div>
@@ -918,6 +1069,7 @@ section .card:nth-of-type(4){animation-delay:130ms !important}
       <div class="label-muted">Apple Shortcuts URL Template</div><pre id="shortcutUrlBox"></pre>
       <button type="button" class="btn btn-danger-ghost btn-sm" id="resetDemoBtn">Reset to Sample Data</button>
     </div></details>
+    <div class="note" id="appVersion" style="text-align:center">Ledger 3.0</div>
   </div>
 </div></div>
 
@@ -1187,7 +1339,69 @@ const cleanName = (v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().
 function validDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || "")); }
 function cleanId(s) { return String(s ?? "").replace(/[^\w-]/g, "_").slice(0, 60); }
 
+const ACCTS = ["bank", "cash", "cc_curr", "cc_next"];
+const MOVE_FROM = ["bank", "cash", "boss", "cc_curr", "claim"], MOVE_TO = ["bank", "cash", "boss", "cc_curr", "cc_next"];
+const isMove = (t) => t.type === "transfer" || t.type === "repayment";
+const isSpend = (t) => t.type === "expense" && !t.claimStatus;      // personal consumption only
+const r2 = (n) => Math.round(n * 100) / 100 || 0;
+function balancesOf(data) {          // signed assets: card debt is negative; the sum equals Total Cash
+  const a = cleanAccounts(data.accounts), cards = {};
+  for (const c of a.cards) cards[c.id] = { cc_curr: -c.cc_curr, cc_next: -c.cc_next };
+  const b = { bank: Math.max(0, Number(data.initialFund) || 0) - a.cash.opening, cash: a.cash.opening, boss: 0 };
+  for (const t of data.transactions || []) {
+    const v = Number(t.amount) || 0, card = cards[t.card] || cards[a.cards[0].id];
+    const add = (k, n) => { if (k.startsWith("cc_")) card[k] += n; else b[k] += n; };
+    if (isMove(t)) { if (t.from !== "claim") add(t.from, -v); add(t.to, v); }
+    else add(t.acct || "bank", t.type === "income" ? v : -v);
+  }
+  for (const k in b) b[k] = r2(b[k]);
+  b.cc_curr = 0; b.cc_next = 0; b.cards = cards;
+  for (const c of Object.values(cards)) for (const k of ["cc_curr", "cc_next"]) { c[k] = r2(c[k]); b[k] = r2(b[k] + c[k]); }
+  return b;
+}
+// statement month of a date: after the statement day it belongs to the following month
+function statementYM(date, day) {
+  let [y, m, d] = date.split("-").map(Number);
+  if (d > day && ++m > 12) { m = 1; y++; }
+  return `${y}-${String(m).padStart(2, "0")}`;
+}
+const cardBucket = (date, day, today) => (statementYM(date, day) > today.slice(0, 7) ? "cc_next" : "cc_curr");
+// once per new month and per card: move whatever in "next" now belongs to this month's statement into "current"
+function autoRoll(data, today) {
+  const ym = today.slice(0, 7), made = [];
+  for (const c of data.accounts.cards) {
+    if (!c.rolled) { c.rolled = ym; continue; }
+    if (c.rolled >= ym) continue;
+    c.rolled = ym;
+    const later = data.transactions.reduce((n, t) => n + (t.card === c.id && t.acct === "cc_next" && statementYM(t.date, c.statementDay) > ym ? (t.type === "expense" ? 1 : -1) * t.amount : 0), 0);
+    const amount = r2(-balancesOf(data).cards[c.id].cc_next - later);
+    if (!(amount > 0)) continue;
+    const tx = { id: uid("tx"), type: "transfer", from: "cc_curr", to: "cc_next", card: c.id, amount, category: "Transfer", date: today, note: "", work: false };
+    data.transactions.push(tx); made.push(tx);
+  }
+  return made;
+}
 // Validate + sanitise a backup / saved state. Returns null when the file isn't a Ledger backup.
+const dueDayOf = (v) => { const d = Math.round(Number(v)); return d >= 1 && d <= 31 ? d : 0; };   // 0 = not set
+function nextDue(day, today) {          // next time this day of the month comes round (clamped for short months)
+  let [y, m] = today.split("-").map(Number);
+  const at = () => `${y}-${String(m).padStart(2, "0")}-${String(Math.min(day, new Date(y, m, 0).getDate())).padStart(2, "0")}`;
+  if (at() < today && ++m > 12) { m = 1; y++; }
+  return at();
+}
+function cleanAccounts(a) {
+  const x = a && typeof a === "object" ? a : {}, num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  const day = (v) => { const d = Math.round(Number(v)); return d >= 1 && d <= 31 ? d : 20; }, seen = new Set();
+  let cards = (Array.isArray(x.cards) ? x.cards : []).filter(c => c && typeof c === "object").map(c => ({ id: cleanId(c.id), name: cleanName(c.name) || "Card", statementDay: day(c.statementDay), dueDay: dueDayOf(c.dueDay), rolled: /^\d{4}-\d{2}$/.test(c.rolled) ? c.rolled : "", cc_curr: num(c.cc_curr), cc_next: num(c.cc_next) })).filter(c => c.id && !seen.has(c.id) && seen.add(c.id));
+  if (!cards.length) cards = [{ id: "c1", name: "Card 1", statementDay: day(x.statementDay), dueDay: 0, cc_curr: num(x.cc_curr && x.cc_curr.opening), cc_next: num(x.cc_next && x.cc_next.opening) }];
+  return { cash: { opening: num(x.cash && x.cash.opening) }, cards };
+}
+// "bank" | "cash" | "card:<id>"; anything unknown falls back to bank
+const cleanPay = (v, accounts) => (v === "cash" || accounts.cards.some(c => "card:" + c.id === v) ? v : "bank");
+function payFields(pay, date, accounts) {
+  const c = accounts && accounts.cards.find(x => "card:" + x.id === pay);
+  return c ? { acct: cardBucket(date, c.statementDay, todayISO()), card: c.id } : { acct: pay === "cash" ? "cash" : "bank" };
+}
 function normalizeState(d) {
   if (!d || typeof d !== "object" || !Array.isArray(d.transactions)) return null;
   let skipped = 0;
@@ -1196,19 +1410,36 @@ function normalizeState(d) {
   const numPos = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : null; };
 
   const txId = ids(), plId = ids(), rcId = ids(), psId = ids();
+  const accounts = cleanAccounts(d.accounts), cardId = (id) => (accounts.cards.some(c => c.id === id) ? id : accounts.cards[0].id);
   const transactions = [];
   for (const t of d.transactions) {
     const amount = t ? numPos(t.amount) : null;
+    if (t && isMove(t)) {
+      if (amount === null || !validDate(t.date) || !MOVE_FROM.includes(t.from) || !MOVE_TO.includes(t.to) || t.from === t.to || (t.from === "claim" && !t.claimId)) { skipped++; continue; }
+      const m = { id: txId(t.id, "tx"), type: t.type, amount, from: t.from, to: t.to, category: str(t.category, "Transfer"), date: t.date, note: typeof t.note === "string" ? t.note.slice(0, 200) : "", work: false };
+      if (m.from.startsWith("cc_") || m.to.startsWith("cc_")) m.card = cardId(t.card);
+      if (t.claimId) m.claimId = cleanId(t.claimId);
+      transactions.push(m); continue;
+    }
     if (!t || (t.type !== "income" && t.type !== "expense") || amount === null || !validDate(t.date)) { skipped++; continue; }
     const o = { id: txId(t.id, "tx"), type: t.type, amount, category: str(t.category, t.type === "income" ? "Other Income" : "Others"), date: t.date, note: typeof t.note === "string" ? t.note.slice(0, 200) : "", work: t.type === "expense" && Boolean(t.work) };
     if (t.src && (t.src.k === "p" || t.src.k === "r" || t.src.k === "w") && t.src.id) o.src = { k: t.src.k, id: cleanId(t.src.id) };
+    if (ACCTS.includes(t.acct)) { o.acct = t.acct; if (t.acct.startsWith("cc_")) o.card = cardId(t.card); }
+    if (o.type === "expense" && (t.claimStatus === "pending" || t.claimStatus === "settled")) o.claimStatus = "pending";
     transactions.push(o);
+  }
+  // claim status is derived from the settlement record, so the two can never disagree
+  const settled = new Set();
+  for (let k = transactions.length - 1; k >= 0; k--) {
+    const m = transactions[k]; if (m.from !== "claim") continue;
+    const c = transactions.find(x => x.id === m.claimId && x.claimStatus);
+    if (!c || settled.has(c.id)) { transactions.splice(k, 1); skipped++; } else { settled.add(c.id); c.claimStatus = "settled"; }
   }
   const planned = [];
   for (const p of Array.isArray(d.planned) ? d.planned : []) {
     const amount = p ? numPos(p.amount) : null;
     if (!p || !str(p.title, "") || amount === null || !validDate(p.dueDate)) { skipped++; continue; }
-    const o = { id: plId(p.id, "pl"), title: str(p.title, ""), amount, dueDate: p.dueDate, category: str(p.category, "Others"), work: Boolean(p.work), paid: Boolean(p.paid) };
+    const o = { id: plId(p.id, "pl"), title: str(p.title, ""), amount, dueDate: p.dueDate, category: str(p.category, "Others"), work: Boolean(p.work), paid: Boolean(p.paid), pay: cleanPay(p.pay, accounts) };
     if (validDate(p.paidDate)) o.paidDate = p.paidDate;
     planned.push(o);
   }
@@ -1217,7 +1448,7 @@ function normalizeState(d) {
     const amount = r ? numPos(r.amount) : null;
     if (!r || !str(r.title, "") || amount === null) { skipped++; continue; }
     const totalTerms = Math.max(0, parseInt(r.totalTerms, 10) || 0), done = Math.max(0, parseInt(r.doneTerms, 10) || 0);
-    recurring.push({ id: rcId(r.id, "rec"), title: str(r.title, ""), amount, category: str(r.category, "Others"), totalTerms, doneTerms: totalTerms > 0 ? Math.min(totalTerms, done) : done, work: Boolean(r.work) });
+    recurring.push({ id: rcId(r.id, "rec"), title: str(r.title, ""), amount, category: str(r.category, "Others"), totalTerms, doneTerms: totalTerms > 0 ? Math.min(totalTerms, done) : done, work: Boolean(r.work), pay: cleanPay(r.pay, accounts) });
   }
   const goalId = ids(), goals = [];
   for (const g of Array.isArray(d.goals) ? d.goals : []) {
@@ -1245,7 +1476,7 @@ function normalizeState(d) {
     presets.push({ id: psId(s.id, "ps"), label: str(s.label, "").slice(0, 20), type: s.type, amount, category: str(s.category, s.type === "income" ? "Other Income" : "Others"), note: typeof s.note === "string" ? s.note.slice(0, 200) : "", work: s.type === "expense" && Boolean(s.work) });
   }
   return {
-    data: { name: cleanName(d.name), goals, wishes, initialFund: Math.max(0, Number(d.initialFund) || 0), budget: Math.max(0, Number(d.budget) || 0), paydayEnabled: d.paydayEnabled === true, paydayDay: cleanPayday(d.paydayDay), transactions, planned, recurring, presets: hasPresets ? presets : defaultPresets() },
+    data: { name: cleanName(d.name), goals, wishes, initialFund: Math.max(0, Number(d.initialFund) || 0), budget: Math.max(0, Number(d.budget) || 0), paydayEnabled: d.paydayEnabled === true, paydayDay: cleanPayday(d.paydayDay), accounts, transactions, planned, recurring, presets: hasPresets ? presets : defaultPresets() },
     counts: { goals: goals.length, wishes: wishes.length, tx: transactions.length, planned: planned.length, rec: recurring.length, presets: hasPresets ? presets.length : 0 },
     skipped
   };
@@ -1261,7 +1492,7 @@ function filterLedger(data, o) {
   if (q) items = items.filter(t => [t.note, t.category, t.date, Number(t.amount).toFixed(2)].join(" ").toLowerCase().includes(q));
   items = items.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   let income = 0, expense = 0;
-  for (const t of items) { const a = Number(t.amount) || 0; if (t.type === "income") income += a; else expense += a; }
+  for (const t of items) { const a = Number(t.amount) || 0; if (t.type === "income") income += a; else if (isSpend(t) || (o.filter === "work" && t.type === "expense")) expense += a; }
   return { items, income, expense };
 }
 
@@ -1274,6 +1505,7 @@ function getDefaultState() {
     initialFund: 0,
     budget: 0,
     paydayEnabled: false, paydayDay: 25,
+    accounts: cleanAccounts(),
     transactions: [
       { id: "t1", type: "income", amount: 3200, category: "Salary", date: `${ym}-01`, note: "Base Salary", work: false },
       { id: "t2", type: "expense", amount: 24.5, category: "Food & Beverage", date: `${ym}-02`, note: "Lunch", work: false },
@@ -1289,7 +1521,7 @@ function getDefaultState() {
 }
 
 // brand-new users start with an empty ledger (sample data stays available under Reset)
-function getBlankState() { return { name: "", goals: [], wishes: [], initialFund: 0, budget: 0, paydayEnabled: false, paydayDay: 25, transactions: [], planned: [], recurring: [], presets: defaultPresets() }; }
+function getBlankState() { return { name: "", goals: [], wishes: [], initialFund: 0, budget: 0, paydayEnabled: false, paydayDay: 25, accounts: cleanAccounts(), transactions: [], planned: [], recurring: [], presets: defaultPresets() }; }
 let isNewUser = false;
 let state = loadState();
 let selectedMonth = currentYM();
@@ -1307,7 +1539,7 @@ function loadState() {
   try { if (raw) localStorage.setItem("ledger_corrupt_backup", raw); } catch {}
   return getDefaultState();
 }
-function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { setTimeout(() => toast("保存失败，请先导出备份 · Save failed"), 50); } }
 
 /* ---------- Calculator (safe parser, no eval) ---------- */
 function calcEval(src) {
@@ -1465,7 +1697,8 @@ function bindCalcInputs() {
 /* ---------- Logic ---------- */
 function computeTotalCash(data) {
   let total = Math.max(0, Number(data.initialFund) || 0);
-  for (const t of data.transactions || []) { const a = Number(t.amount) || 0; total += t.type === "income" ? a : -a; }
+  const ac = cleanAccounts(data.accounts); for (const c of ac.cards) total -= c.cc_curr + c.cc_next;
+  for (const t of data.transactions || []) { const a = Number(t.amount) || 0; if (isMove(t)) { if (t.from === "claim") total += a; } else total += t.type === "income" ? a : -a; }
   return total;
 }
 function computeMonthMetrics(data, ym) {
@@ -1474,10 +1707,10 @@ function computeMonthMetrics(data, ym) {
   for (const t of data.transactions.filter(t => ymOf(t.date, data) === ym)) {
     const a = Number(t.amount) || 0;
     if (t.type === "income") income += a;
-    else { expense += a; if (t.work) workSpend += a; else personalSpend += a; byCategory[t.category] = (byCategory[t.category] || 0) + a; }
+    else if (isSpend(t)) { expense += a; if (t.work) workSpend += a; else personalSpend += a; byCategory[t.category] = (byCategory[t.category] || 0) + a; }
   }
   const pm = prevYM(ym);
-  const prevExpense = data.transactions.filter(t => t.type === "expense" && ymOf(t.date, data) === pm).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+  const prevExpense = data.transactions.filter(t => isSpend(t) && ymOf(t.date, data) === pm).reduce((s, t) => s + (Number(t.amount) || 0), 0);
   let momPct = 0;
   if (prevExpense > 0) momPct = ((expense - prevExpense) / prevExpense) * 100;
   else if (expense > 0) momPct = 100;
@@ -1491,18 +1724,19 @@ function applyRecurringTermStep(rule, dateStr = todayISO()) {
   return {
     updatedRule: { ...rule, doneTerms: nextDone },
     createdTx: { id: uid("tx"), type: "expense", amount: Number(rule.amount) || 0, category: rule.category || "Others", date: dateStr,
-      note: total > 0 ? `${rule.title} (${nextDone}/${total})` : `${rule.title} (Recurring)`, work: Boolean(rule.work), src: { k: "r", id: rule.id } },
+      note: total > 0 ? `${rule.title} (${nextDone}/${total})` : `${rule.title} (Recurring)`, work: Boolean(rule.work), src: { k: "r", id: rule.id }, ...payFields(rule.pay, dateStr, state && state.accounts) },
     completed: false
   };
 }
 function markPlannedPaid(p, dateStr = todayISO()) {
   return {
     updatedPlanned: { ...p, paid: true, paidDate: dateStr },
-    createdTx: { id: uid("tx"), type: "expense", amount: Number(p.amount) || 0, category: p.category || "Others", date: dateStr, note: p.title, work: Boolean(p.work), src: { k: "p", id: p.id } }
+    createdTx: { id: uid("tx"), type: "expense", amount: Number(p.amount) || 0, category: p.category || "Others", date: dateStr, note: p.title, work: Boolean(p.work), src: { k: "p", id: p.id }, ...payFields(p.pay, dateStr, state && state.accounts) }
   };
 }
 // Deleting an auto-generated entry rolls back its source (planned → unpaid, term → -1)
 function revertSource(tx) {
+  if (tx && tx.from === "claim") { const c = state.transactions.find(x => x.id === tx.claimId); if (c) c.claimStatus = "pending"; }
   if (!tx || !tx.src) return;
   if (tx.src.k === "p") { const p = state.planned.find(x => x.id === tx.src.id); if (p) { p.paid = false; delete p.paidDate; } }
   else if (tx.src.k === "w") { const w = state.wishes.find(x => x.id === tx.src.id); if (w) { delete w.boughtDate; delete w.txId; if (wishReadySeen) wishReadySeen.add(w.id); } }
@@ -1510,8 +1744,8 @@ function revertSource(tx) {
 }
 function buildCsv(txs) {
   const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const rows = txs.map(t => [t.id, t.type, Number(t.amount || 0).toFixed(2), t.category, t.date, t.work ? "yes" : "no", t.note].map(esc).join(","));
-  return ["id,type,amount_rm,category,date,work_purpose,note", ...rows].join("\n");
+  const rows = txs.map(t => [t.id, t.type, Number(t.amount || 0).toFixed(2), t.category, t.date, t.work ? "yes" : "no", t.note, t.from || t.acct || "bank", t.to || "", t.claimStatus || (isMove(t) ? "" : "none"), t.card ? cardName(t.card) : ""].map(esc).join(","));
+  return ["id,type,amount_rm,category,date,work_purpose,note,account_from,account_to,claim_status,card", ...rows].join("\n");
 }
 
 /* ---------- Commitments (recurring rules are treated as monthly) ---------- */
@@ -1885,6 +2119,7 @@ $("langPicker").addEventListener("click", (e) => {
 });
 /* ---------- Full Chinese (zh) layer: every screen, toast, dialog and date follows the language switch ---------- */
 const ZH_D = {
+  "Flow":"分拣","Claim":"垫资","Credit card":"信用卡",
   "MY LEDGER":"我的账本","Hey there":"你好","Monthly Spending":"本月支出","Your money":"我的资金","Total Cash":"总现金","Monthly Net":"本月结余","Monthly Income":"本月收入","Initial Fund":"初始资金","Edit ›":"编辑 ›",
   "Saving goals":"储蓄目标","+ New Goal":"+ 新目标","To pay":"待付款","+ Add Plan":"+ 添加计划","Tap the circle to mark paid · tap a row to edit":"点圆圈标记已付 · 点一行可编辑","Where it went":"钱花哪了",
   "Expense (-)":"支出 (-)","Income (+)":"收入 (+)","Amount (RM)":"金额 (RM)","Quick fill":"快速填充","Manage":"管理","Done":"完成","Category":"分类","Date":"日期","Today":"今天","Yesterday":"昨天","Note":"备注",
@@ -2157,6 +2392,7 @@ function toast(msg, undo) {
 }
 function undoEntry(txId) {
   const tx = state.transactions.find(t => t.id === txId); if (!tx) return;
+  if (tx.claimStatus === "settled" || breaksFlow(state.transactions.filter(t => t.id !== txId))) return blockedNotice();
   revertSource(tx); state.transactions = state.transactions.filter(t => t.id !== txId); renderAll(); toast("Undone"); playSound("undo");
 }
 function closeConfirm() { $("confirmModal").classList.remove("open"); confirmCb = null; }
@@ -2249,6 +2485,10 @@ function renderMonthSelect() {
   $("monthSelect").innerHTML = Array.from(months).sort().reverse().map(m => `<option value="${m}" ${m === selectedMonth ? "selected" : ""}>${fmtYM(m)}</option>`).join("");
 }
 function updateLogPreview() {
+  syncSeg("txAcct");
+  const card = cardOf(lastCard), onCard = $("txAcct").value === "cc", nx = cardBucket($("txDate").value || todayISO(), card.statementDay, todayISO()) === "cc_next";
+  $("cardPick").innerHTML = onCard ? state.accounts.cards.map(c => `<button type="button" class="cname${c.id === card.id ? "" : " idle"}" data-card="${c.id}" aria-pressed="${c.id === card.id}">${escapeHtml(c.name)}</button>`).join("") : "";
+  $("acctHint").textContent = onCard ? tr(`Goes to the ${nx ? "next" : "current"} statement`, `计入${nx ? "下期" : "本期"}账单`) : $("txType").value === "claim" ? tr("Not counted in your spending or budget", "不计入个人消费与预算") : "";
   const cash = computeTotalCash(state), el = $("logPreview");
   $("logCashLbl").textContent = tr("Total Cash", "总现金");
   $("logCashSub").textContent = tr("(incl. saving goals)", "（含储蓄目标）");
@@ -2264,6 +2504,10 @@ function renderCategoriesForType() {
   const type = $("txType").value; syncSeg("txType");
   $("txCategory").innerHTML = (type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map(c => `<option value="${c}">${c}</option>`).join("");
   $("workToggleWrap").classList.toggle("hidden", type === "income");
+  if (type === "income" && $("txAcct").value === "cc") $("txAcct").value = "bank";
+  document.querySelector('[data-seg="txAcct"] [data-v="cc"]').classList.toggle("hidden", type === "income");
+  if (type === "claim" && !$("txWork").checked) { $("txWork").checked = true; $("txWork").dataset.auto = "1"; }
+  else if (type !== "claim" && $("txWork").dataset.auto) { $("txWork").checked = false; delete $("txWork").dataset.auto; }
   syncPickers();
   updateLogPreview();
 }
@@ -2282,7 +2526,8 @@ function renderDashboard() {
   const m = computeMonthMetrics(state, selectedMonth);
   $("spentLabel").textContent = `Spent in ${fmtYM(selectedMonth)}`;
   const totalCash = computeFreeCash(state), parked = totalSaved(state);
-  $("dashSavedNote").textContent = parked ? `excl. ${formatRM(parked)} in goals` : "";
+  const bal = balancesOf(state), dues = r2(-bal.cc_curr - bal.cc_next);
+  $("dashSavedNote").textContent = [parked ? tr(`excl. ${formatRM(parked)} in goals`, `不含目标 ${formatRM(parked)}`) : "", dues > 0 ? tr(`after ${formatRM(dues)} card dues`, `已扣卡账 ${formatRM(dues)}`) : ""].filter(Boolean).join(" · ");
   setMoney("dashExpense", m.expense);
   $("dashTotalCash").className = "stat-val" + (totalCash >= 0 ? "" : " red");
   setMoney("dashTotalCash", totalCash);
@@ -2291,7 +2536,7 @@ function renderDashboard() {
   setMoney("dashNet", m.net);
   const pb = periodBounds(selectedMonth, state), dim = pb.days, daily = new Array(dim).fill(0);
   for (const t of state.transactions) {
-    if (t.type !== "expense" || ymOf(t.date, state) !== selectedMonth) continue;
+    if (!isSpend(t) || ymOf(t.date, state) !== selectedMonth) continue;
     const i = dayDiff(t.date, pb.start); if (i >= 0 && i < dim) daily[i] += Number(t.amount) || 0;
   }
   renderSpark(daily);
@@ -2318,7 +2563,7 @@ function renderDashboard() {
   }
 
   const badge = $("momBadge"), pct = m.momPct, pm = prevYM(selectedMonth), pmName = fmtYM(pm);
-  const hasPrev = state.transactions.some(t => t.type === "expense" && ymOf(t.date, state) === pm);
+  const hasPrev = state.transactions.some(t => isSpend(t) && ymOf(t.date, state) === pm);
   if (!hasPrev) { badge.className = "mom-badge mom-flat"; badge.textContent = `No spending in ${pmName} to compare`; }
   else if (pct > 0) { badge.className = "mom-badge mom-up"; badge.textContent = `▲ +${fmtPct(pct)}% vs ${pmName}`; }
   else if (pct < 0) { badge.className = "mom-badge mom-down"; badge.textContent = `▼ ${fmtPct(pct)}% vs ${pmName}`; }
@@ -2338,7 +2583,7 @@ function renderDashboard() {
         <button type="button" class="tick pay" ${p.paid ? "disabled" : ""} aria-label="${p.paid ? "Paid" : "Mark as paid: " + escapeHtml(p.title)}" onclick="handlePayPlanned('${p.id}')"><i>${CHECK}</i></button>
         <button type="button" class="item-main" onclick="openEditPlanned('${p.id}')">
           <span class="item-text"><span class="item-title">${escapeHtml(p.title)}${p.work ? `<span class="tag-work">Work</span>` : ""}${!p.paid && p.dueDate < today ? `<span class="tag-over">Overdue</span>` : ""}</span>
-          <span class="item-sub">${p.paid ? "Paid · " : ""}Due ${fmtD(p.dueDate)}${hint ? " · " + (hint.startsWith("<") ? hint : `<span class="soon">${hint}</span>`) : ""}</span></span>
+          <span class="item-sub">${p.paid ? "Paid · " : ""}Due ${fmtD(p.dueDate)}${hint ? " · " + (hint.startsWith("<") ? hint : `<span class="soon">${hint}</span>`) : ""}${payTag(p.pay)}</span></span>
           <span class="item-amt">${formatRM(Number(p.amount))}</span>
         </button>
       </div>`; }).join("");
@@ -2404,11 +2649,12 @@ function dayPieColor(i) {          // slice 0 is the accent; the rest come from 
 }
 // every category keeps its own colour in every month; the palette rotates with the theme colour and mode only sets softness; "Others" stays neutral
 const PIE_HUE = { "Food & Beverage": 18, "Bills & Utilities": 222, "Transportation": 152, "Travel": 196, "Gifts & Occasions": 338, "Personal Care": 296, "Entertainment": 262, "Professional Services": 46, "Shopping & Gear": 78, "Health & Wellness": 118 };
-function pieColor(cat) {
-  if (cat === "Others") return isDay() ? "#A39785" : "#7d8574";
-  let h = PIE_HUE[cat]; if (h === undefined) { h = 0; for (const ch of String(cat)) h = (h * 31 + ch.charCodeAt(0)) % 360; }   // custom categories: stable hue from the name
-  h = (h + Math.round(accentHue() - 88) + 360) % 360;                    // whole palette rotates with the theme colour (Lime = 88° = the base hues above)
-  return isDay() ? `hsl(${h} 38% 52%)` : `hsl(${h} 64% 67%)`;
+const PIE_TONES = { day: [[22, 42, 54], [-20, 30, 66], [8, 46, 76], [-32, 36, 40], [34, 32, 68], [-10, 28, 82], [18, 30, 34]], night: [[24, 58, 62], [-24, 52, 50], [10, 78, 82], [-36, 40, 38], [36, 44, 70], [-10, 26, 56], [18, 45, 30]] };
+function pieColor(cat, i) {          // biggest slice is the accent, the rest are neighbouring tones of it
+  if (cat === "Others") return isDay() ? "#B5AA98" : "#6f766a";
+  if (!i) return "var(--accent)";
+  const [dh, sat, light] = PIE_TONES[isDay() ? "day" : "night"][(i - 1) % 7];
+  return `hsl(${Math.round(accentHue() + dh + 360) % 360} ${sat}% ${light}%)`;
 }
 let _pieCtx;
 const compactRM = (v) => { const a = Math.abs(v); return a >= 1e9 ? `RM ${(v / 1e9).toFixed(2)}B` : a >= 1e6 ? `RM ${(v / 1e6).toFixed(2)}M` : a >= 1e5 ? `RM ${(v / 1e3).toFixed(1)}k` : a >= 1e4 ? `RM ${(v / 1e3).toFixed(2)}k` : formatRM(v); };
@@ -2450,7 +2696,7 @@ function renderLedgerPie() {      // expenses by category for the chosen period 
   const el = $("ledgerPie"), by = {};
   let total = 0;
   for (const t of state.transactions) {
-    if (t.type !== "expense" || (!ledgerAll && ymOf(t.date, state) !== selectedMonth)) continue;
+    if (!isSpend(t) || (!ledgerAll && ymOf(t.date, state) !== selectedMonth)) continue;
     const a = Number(t.amount) || 0; if (a <= 0) continue;
     by[t.category] = (by[t.category] || 0) + a; total += a;
   }
@@ -2461,7 +2707,7 @@ function renderLedgerPie() {      // expenses by category for the chosen period 
   const sig = (ledgerAll ? "all" : selectedMonth) + "|" + rows.map(r => r[0] + ":" + r[1].toFixed(2)).join(",") + "|" + accentHue().toFixed(0) + (isDay() ? "d" : "n");
   if (sig === pieSig && el.querySelector(".pie-seg")) { syncPie(false); return; }   // same data: just update selection
   pieSig = sig;
-  const n = rows.length, cols = rows.map(([c]) => pieColor(c));
+  const n = rows.length, cols = rows.map(([c], i) => pieColor(c, i));
   let acc = 0;
   const segs = rows.map(([cat, amt], i) => {
     const pct = amt / total * 100, g = n > 1 ? Math.min(.9, pct * .5) : 0, len = Math.max(.01, pct - g);
@@ -2485,18 +2731,22 @@ function renderLedger() {
   $("txSummary").innerHTML = `<div class="sum"><div>${main}<div class="meta">${n} ${n === 1 ? "entry" : "entries"} · In ${formatRM(r.income)} · Out ${formatRM(r.expense)}</div></div><span style="display:flex;gap:8px;flex-shrink:0">${ledgerFilter === "work" && n ? `<button type="button" class="btn btn-tint btn-sm" onclick="exportClaim()">Claim CSV</button>` : ""}${active ? `<button type="button" class="btn btn-ghost btn-sm" onclick="clearLedgerFilters()">Clear</button>` : ""}</span></div>`;
   const days = new Map();
   for (const t of r.items) { if (!days.has(t.date)) days.set(t.date, []); days.get(t.date).push(t); }
-  const txRow = (t) => `
+  const txRow = (t) => isMove(t) ? `
+      <div class="item"><button type="button" class="item-main" onclick="openEditTx('${t.id}')">
+          <span class="cat-ico">${catIcon("Others")}</span>
+          <span class="item-text"><span class="item-title">${moveTitle(t)}</span><span class="item-sub">${acctLabel(t.from, t.card)} → ${acctLabel(t.to, t.card)}</span></span>
+          <span class="item-amt">${formatRM(Number(t.amount))}</span></button></div>` : `
       <div class="item">
         <button type="button" class="item-main" onclick="openEditTx('${t.id}')">
           <span class="cat-ico${t.type === "income" ? " in" : ""}">${catIcon(t.category)}</span>
-          <span class="item-text"><span class="item-title">${escapeHtml(t.note || t.category)}${t.work ? `<span class="tag-work">Work</span>` : ""}</span><span class="item-sub">${escapeHtml(t.category)}</span></span>
+          <span class="item-text"><span class="item-title">${escapeHtml(t.note || t.category)}${t.work ? `<span class="tag-work">Work</span>` : ""}${t.claimStatus ? `<span class="tag-work">${t.claimStatus === "settled" ? tr("Claim settled", "垫资已还") : tr("Claim pending", "垫资待还")}</span>` : ""}</span><span class="item-sub">${escapeHtml(t.category)} · ${acctLabel(t.acct || "bank", t.card)}</span></span>
           <span class="item-amt ${t.type === "income" ? "green" : ""}">${t.type === "income" ? "+" : "-"}${formatRM(Number(t.amount))}</span>
         </button>
       </div>`;
   $("txList").innerHTML = !n
     ? `<div class="empty">No matching entries.</div>`
     : Array.from(days, ([date, list]) => {
-        const total = list.reduce((x, t) => x + (t.type === "income" ? 1 : -1) * Number(t.amount), 0);
+        const total = list.reduce((x, t) => x + (t.type === "income" ? 1 : isSpend(t) ? -1 : 0) * Number(t.amount), 0);
         return `<div class="day-head"><span>${fmtD(date)}</span><span>${total >= 0 ? "+" : "-"}${formatRM(Math.abs(total))}</span></div><div class="card">${list.map(txRow).join("")}</div>`;
       }).join("");
 }
@@ -2536,7 +2786,7 @@ function renderRecurring() {
         <button type="button" class="tick log${logged && !finished ? " logged" : ""}" ${finished ? "disabled" : ""} aria-label="${finished ? "Completed" : "Log 1 Term: " + escapeHtml(r.title)}" onclick="handleLogTerm('${r.id}')"><i>${finished || logged ? CHECK : PLUS}</i></button>
         <button type="button" class="item-main" onclick="openEditRecurring('${r.id}')">
           <span class="item-text"><span class="item-title">${escapeHtml(r.title)}${r.work ? `<span class="tag-work">Work</span>` : ""}${logged ? `<span class="tag-done">This month</span>` : ""}</span>
-          <span class="item-sub">${finished ? "Completed" : hasTerms ? `${done}/${total} done · ${left} left` : `Open-ended · ${done} logged`}</span><span class="item-sub">${escapeHtml(r.category)}</span>
+          <span class="item-sub">${payTag(r.pay) ? payTag(r.pay).slice(3) + " · " : ""}${finished ? "Completed" : hasTerms ? `${done}/${total} done · ${left} left` : `Open-ended · ${done} logged`}</span><span class="item-sub">${escapeHtml(r.category)}</span>
           ${outlook ? `<span class="item-sub">${outlook}</span>` : ""}
           ${hasTerms ? `<span class="progress-track"><span class="progress-fill" style="display:block;width:${pct}%"></span></span>` : ""}</span>
           <span class="item-amt">${formatRM(Number(r.amount))}</span>
@@ -2546,13 +2796,166 @@ function renderRecurring() {
 }
 
 function renderAll() {
+  const rolled = autoRoll(state, todayISO());
+  if (rolled.length) setTimeout(() => toast(tr("New month: card bills moved to current", "新月份：卡账已转入本期")), 900);
   saveState();
   $("initialFundInput").value = Number(state.initialFund || 0).toFixed(2);
   $("budgetInput").value = Number(state.budget || 0).toFixed(2);
-  renderMonthSelect(); renderDashboard(); renderLedger(); renderRecurring(); renderPresets(); renderBackupStatus(); renderName(); renderGoals(); renderWishes(); updateLogPreview(); renderPaydaySettings();
+  renderMonthSelect(); renderDashboard(); renderLedger(); renderRecurring(); renderPresets(); renderBackupStatus(); renderName(); renderGoals(); renderWishes(); renderFlow(); updateLogPreview(); renderPaydaySettings();
   const baseUrl = window.location.href.split("#")[0].split("?")[0];
   $("shortcutUrlBox").textContent = `${baseUrl}?type=expense&amount=18.50&category=Food%20%26%20Beverage&note=Lunch&work=0`;
 }
+
+/* ---------- Flow: sorting desk ---------- */
+const acctName = (k) => ({ bank: tr("Bank", "银行"), cash: tr("Cash", "现金"), boss: tr("Boss cash", "老板返款"), claim: tr("Claim", "垫资"), cc_curr: tr("Card · current", "信用卡本期"), cc_next: tr("Card · next", "信用卡下期") }[k] || k);
+const cardOf = (id) => { const l = state.accounts.cards; return l.find(c => c.id === id) || l[0]; };
+const cardName = (id) => cardOf(id).name;
+const acctLabel = (k, card) => (String(k).startsWith("cc_") ? `${escapeHtml(cardName(card))} ${k === "cc_curr" ? tr("current", "本期") : tr("next", "下期")}` : acctName(k));
+const moveTitle = (t) => t.from === "claim" ? tr("Claim returned", "垫资返还") : t.from === "cc_curr" && t.to === "cc_next" ? tr("Statement rolled", "账单滚入本期") : t.type === "repayment" ? tr("Card repayment", "信用卡还款") : tr("Transfer", "转账");
+function breaksFlow(list) {          // would this change overdraw boss cash or overpay a card?
+  const a = balancesOf(state), b = balancesOf({ ...state, transactions: list });
+  const bad = (now, was) => now < -0.005 && now < was - 0.005;
+  return bad(b.boss, a.boss) || Object.keys(b.cards).some(id => ["cc_curr", "cc_next"].some(k => bad(-b.cards[id][k], -a.cards[id][k])));
+}
+const blockedNotice = () => showNotice(tr("Can’t change this yet", "暂时无法修改"), tr("Later moves depend on this money. Delete the related repayment, roll or claim-return record first.", "后续划转用到了这笔钱。请先删除相关的还款、滚账或垫资返还记录。"));
+let flowPick = "", pending = null, pulseKey = "";
+const canMove = (from, to) => from !== to && !(from === "boss" && to === "boss");
+function renderFlow() {
+  const b = balancesOf(state);
+  if (flowPick && !(b[flowPick] > 0)) flowPick = "";
+  const row = (k, label, v, src) => {
+    const cls = (flowPick === k ? " sel" : flowPick ? (validTarget(flowPick, k, b) ? " can" : " dim") : "") + (pulseKey === k ? " pulse" : "");
+    return `<button type="button" class="frow${cls}" data-k="${k}"><span>${label}</span><b class="${v < 0 ? "red" : ""}">${formatRM(v)}</b>${src ? `<i class="grip" aria-hidden="true">⠿</i>` : ""}</button>`;
+  };
+  const total = computeTotalCash(state), due = r2(-b.cc_curr - b.cc_next);
+  $("flowDesk").innerHTML = `<div class="card fnet"><span class="label-muted">${tr("Total after card dues", "扣除卡账后总现金")}</span><b class="${total < 0 ? "red" : ""}">${formatRM(total)}</b><div class="fsub"><span>${tr("Card to pay", "信用卡待还")}</span><strong>${formatRM(due)}</strong></div></div>
+    <div class="card fcard"><div class="fhead"><h2>${tr("My money", "我的钱")}</h2><button type="button" class="btn btn-ghost btn-sm" data-act="set">${tr("Set cash", "设置现金")}</button></div><div class="fsrc">${["bank", "cash", ...(b.boss > 0 ? ["boss"] : [])].map(k => row(k, acctName(k), b[k], b[k] > 0)).join("")}</div></div>
+    <p class="fguide${flowPick ? " on" : ""}" aria-live="polite">${flowPick ? tr("Now tap where it goes", "点一下目的地") : tr("Drag ⠿ to pay, or tap money then a target", "拖动 ⠿ 还款，或先点钱再点目标")}</p>
+    <div class="fhead"><h2>${tr("Card to pay", "信用卡待还")}</h2><button type="button" class="btn btn-tint btn-sm" data-act="card">${tr("+ Card", "+ 卡片")}</button></div>
+    ${state.accounts.cards.map(c => { const v = b.cards[c.id]; return `<div class="card fcard"><div class="fhead"><button type="button" class="cname" data-act="card" data-id="${c.id}">${escapeHtml(c.name)}</button><small class="label-muted">${tr(`Statement day ${c.statementDay}`, `账单日 ${c.statementDay} 号`)}</small></div>
+      ${dueLine(c, -v.cc_curr)}
+      <div class="pair">${row(`cc_curr|${c.id}`, tr("Current", "本期"), r2(-v.cc_curr) || 0)}${row(`cc_next|${c.id}`, tr("Next", "下期"), r2(-v.cc_next) || 0)}</div>
+      ${v.cc_next < 0 ? `<button type="button" class="btn btn-text" data-act="roll" data-id="${c.id}">${tr("Roll next into current", "下期滚入本期")}</button>` : ""}</div>`; }).join("")}`;
+  pulseKey = "";
+  const claims = state.transactions.filter(t => t.claimStatus === "pending");
+  $("claimWrap").classList.toggle("hidden", !claims.length);
+  $("claimList").innerHTML = claims.map(t => `<div class="item"><div class="item-main"><span class="item-text"><span class="item-title">${escapeHtml(t.note || t.category)}</span><span class="item-sub">${fmtD(t.date)} · ${acctLabel(t.acct || "bank", t.card)}</span></span><span class="item-amt">${formatRM(t.amount)}</span></div><button type="button" class="btn btn-tint btn-sm" data-settle="${t.id}">${tr("Settled", "已返还")}</button></div>`).join("");
+}
+function dueLine(c, owed) {
+  if (!c.dueDay) return `<button type="button" class="due" data-act="card" data-id="${c.id}">${tr("Add due date", "设置还款日")}</button>`;
+  const date = nextDue(c.dueDay, todayISO()), n = dayDiff(date, todayISO()), paid = !(owed > 0.005);
+  const left = paid ? tr("Nothing due", "无需还款") : n === 0 ? tr("Due today", "今天到期") : tr(`${n} ${n === 1 ? "day" : "days"} left`, `还有 ${n} 天`);
+  return `<div class="due${!paid && n <= 5 ? " soon" : ""}"><span>${tr("Due", "还款日")} ${fmtD(date)}</span><b>${left}</b></div>`;
+}
+const validTarget = (from, to, b) => { const [k, id] = to.split("|"); return from !== k && k !== "boss" && (!id || b.cards[id][k] < 0); };
+function addMove(from, to, amount, extra) {
+  const tx = { id: uid("tx"), type: to.startsWith("cc_") && from !== "cc_curr" ? "repayment" : "transfer", from, to, amount: r2(amount), category: "Transfer", date: todayISO(), note: "", work: false, ...extra };
+  state.transactions.push(tx); pulseKey = tx.card ? `${from === "cc_curr" ? from : to}|${tx.card}` : to;
+  renderAll(); buzz(18); playSound(from === "claim" ? "income" : tx.type === "repayment" ? "paid" : "save");
+  toast(`${moveTitle(tx)} · ${formatRM(tx.amount)}`, () => undoEntry(tx.id));
+}
+function askMove(from, target) {
+  flowPick = ""; renderFlow();
+  const b = balancesOf(state), [to, card] = target.split("|");
+  if (!validTarget(from, target, b)) { if (from !== to && from !== target) toast(card ? tr("Nothing due there", "这一期没有欠款") : tr("Can't move money there", "不能转到这里")); return; }
+  const max = r2(card ? Math.min(b[from], -b.cards[card][to]) : b[from]);
+  if (max <= 0) { toast(tr("No money in this account", "这个账户没有钱可转")); return; }
+  pending = { from, to, card, max };
+  $("moveRoute").innerHTML = `${acctName(from)} → ${acctLabel(to, card)} · ${tr("max", "最多")} ${formatRM(max)}`;
+  $("moveAmount").value = max.toFixed(2); $("moveModal").classList.add("open");
+}
+/* 快捷金额：全部 / 一半 */
+(function () {
+  const box = document.createElement("div"); box.className = "inline";
+  [["全部", "All", 1], ["一半", "Half", .5]].forEach(([zh, en, f]) => {
+    const c = document.createElement("button"); c.type = "button"; c.className = "btn btn-ghost btn-sm";
+    c.addEventListener("click", () => { if (pending) $("moveAmount").value = (Math.floor(pending.max * f * 100 + 1e-6) / 100).toFixed(2); });
+    c.dataset.zh = zh; c.textContent = tr(en, zh); box.appendChild(c);
+  });
+  $("moveAmount").after(box);
+})();
+$("moveForm").addEventListener("submit", (e) => {
+  e.preventDefault(); const v = parseFloat($("moveAmount").value);
+  if (!pending || !(v > 0) || v > pending.max + 0.005) { toast(tr("Enter an amount within the limit", "请输入不超过上限的金额")); return; }
+  const p = pending; pending = null; $("moveModal").classList.remove("open"); addMove(p.from, p.to, v, p.card ? { card: p.card } : {});
+});
+(function initDrag() {
+  let d = null, dragged = false;
+  const desk = $("flowDesk");
+  const rowAt = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.closest(".frow"); };
+  const mark = (el) => desk.querySelectorAll(".frow").forEach(x => x.classList.toggle("over", x === el && validTarget(d.from, x.dataset.k, balancesOf(state))));
+  const end = () => { if (d && d.ghost) d.ghost.remove(); d = null; desk.querySelectorAll(".over").forEach(x => x.classList.remove("over")); };
+  desk.addEventListener("pointerdown", (e) => {
+    dragged = false;
+    const grip = e.target.closest(".grip"); if (!grip || d || e.button > 0) return;
+    const row = grip.closest(".frow"), r = row.getBoundingClientRect();
+    d = { row, from: row.dataset.k, id: e.pointerId, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, ghost: null };
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    if (!d.ghost) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return; dragged = true; d.ghost = d.row.cloneNode(true); d.ghost.classList.add("flow-ghost"); d.ghost.style.width = d.w + "px"; document.body.appendChild(d.ghost); buzz(8); }
+    d.ghost.style.left = e.clientX - d.dx + "px"; d.ghost.style.top = e.clientY - d.dy + "px"; mark(rowAt(e));
+  });
+  window.addEventListener("pointerup", (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    const from = d.from, hit = d.ghost && rowAt(e); end();
+    if (hit && validTarget(from, hit.dataset.k, balancesOf(state))) askMove(from, hit.dataset.k);
+  });
+  window.addEventListener("pointercancel", end);
+  desk.addEventListener("click", (e) => {
+    if (dragged) { dragged = false; return; }
+    const act = e.target.closest("[data-act]");
+    if (act) { const { act: what, id } = act.dataset; return what === "roll" ? rollStatement(id) : what === "card" ? openCard(id) : openAccounts(); }
+    const row = e.target.closest(".frow"); if (!row) return;
+    const k = row.dataset.k, b = balancesOf(state);
+    if (flowPick && validTarget(flowPick, k, b)) return askMove(flowPick, k);
+    if (!flowPick && !k.startsWith("cc_") && !(b[k] > 0)) toast(tr("No money in this account", "这个账户没有钱可转"));
+    flowPick = flowPick !== k && !k.startsWith("cc_") && b[k] > 0 ? k : ""; renderFlow(); buzz(6);
+  });
+})();
+$("claimList").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-settle]"); if (!btn) return;
+  const c = state.transactions.find(t => t.id === btn.dataset.settle && t.claimStatus === "pending"); if (!c) return;
+  c.claimStatus = "settled"; addMove("claim", "boss", c.amount, { claimId: c.id });
+});
+function rollStatement(id) {
+  const owed = r2(-balancesOf(state).cards[id].cc_next); if (!(owed > 0)) return;
+  askConfirm(tr("Roll next statement?", "滚入本期账单？"), `${cardName(id)} · ${formatRM(owed)}`, tr("Roll", "滚入"), () => addMove("cc_curr", "cc_next", owed, { card: id }));
+}
+function openAccounts() { $("acCash").value = balancesOf(state).cash.toFixed(2); $("acctModal").classList.add("open"); }
+$("acctForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  state.accounts.cash.opening = r2(state.accounts.cash.opening + (parseFloat($("acCash").value) || 0) - balancesOf(state).cash);
+  $("acctModal").classList.remove("open"); renderAll(); playSound("save");
+});
+let editCard = "", lastCard = "";
+function openCard(id) {
+  const c = state.accounts.cards.find(x => x.id === id), v = c && balancesOf(state).cards[id];
+  editCard = c ? id : "";
+  $("cdName").value = c ? c.name : ""; $("cdDay").value = c ? c.statementDay : 20; $("cdDue").value = (c && c.dueDay) || "";
+  $("cdCurr").value = (c ? r2(-v.cc_curr) : 0).toFixed(2); $("cdNext").value = (c ? r2(-v.cc_next) : 0).toFixed(2);
+  $("cdDelete").classList.toggle("hidden", !c || state.accounts.cards.length < 2);
+  $("cardModal").classList.add("open");
+}
+$("cardForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = cleanName($("cdName").value); if (!name) return toast(tr("Name the card", "请输入卡片名称"));
+  let c = state.accounts.cards.find(x => x.id === editCard);
+  const v = c ? balancesOf(state).cards[c.id] : { cc_curr: 0, cc_next: 0 };
+  if (!c) state.accounts.cards.push(c = { id: uid("cd"), cc_curr: 0, cc_next: 0 });
+  c.name = name; c.dueDay = dueDayOf($("cdDue").value); c.statementDay = Math.min(31, Math.max(1, Math.round(Number($("cdDay").value)) || 20));
+  c.cc_curr = r2(c.cc_curr + (parseFloat($("cdCurr").value) || 0) + v.cc_curr);
+  c.cc_next = r2(c.cc_next + (parseFloat($("cdNext").value) || 0) + v.cc_next);
+  $("cardModal").classList.remove("open"); renderAll(); playSound("save");
+});
+$("cdDelete").addEventListener("click", () => {
+  if (state.transactions.some(t => t.card === editCard) || [...state.planned.filter(p => !p.paid), ...state.recurring].some(x => x.pay === "card:" + editCard)) return showNotice(tr("Card has records", "该卡已有记录"), tr("Delete or move its entries, plans and terms first.", "请先删除或改掉该卡的记录、待付款和分期。"));
+  askConfirm(tr("Delete card?", "删除卡片？"), (() => { const v = balancesOf(state).cards[editCard], owed = r2(-v.cc_curr - v.cc_next); return owed ? tr(`${cardName(editCard)} still shows ${formatRM(owed)} owed. Deleting it removes that debt from your total.`, `${cardName(editCard)} 仍有 ${formatRM(owed)} 待还，删除后总现金会不再扣除这笔。`) : cardName(editCard); })(), tr("Delete", "删除"), () => { state.accounts.cards = state.accounts.cards.filter(c => c.id !== editCard); $("cardModal").classList.remove("open"); renderAll(); });
+});
+$("cardPick").addEventListener("click", (e) => { const b = e.target.closest("[data-card]"); if (!b) return; lastCard = b.dataset.card; updateLogPreview(); buzz(6); });
+function openLog() { $("toast").classList.remove("show", "has-action"); if (!$("txDate").value) $("txDate").value = todayISO(); renderCategoriesForType(); $("logModal").classList.add("open"); buzz(8); }
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => $(b.dataset.close).classList.remove("open")));
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.go)));
 
 /* ---------- Actions ---------- */
 function openSettings() { $("nameInput").value = state.name; $("initialFundInput").value = Number(state.initialFund || 0).toFixed(2); $("budgetInput").value = Number(state.budget || 0).toFixed(2); $("settingsModal").classList.add("open"); }
@@ -2577,6 +2980,11 @@ function commitInitialFund() {
 
 window.openEditTx = (id) => {
   const tx = state.transactions.find(t => t.id === id); if (!tx) return;
+  if (isMove(tx)) return window.deleteTx(id);
+  if (tx.claimStatus === "settled") return askConfirm(tr("Claim already settled", "垫资已返还"), tr("To change it, first delete its “Claim returned” record in the Ledger.", "如需修改，请先在账本删除对应的“垫资返还”记录。"), "OK", null);
+  $("editTxAcct").value = String(tx.acct || "bank").startsWith("cc_") ? "cc" : tx.acct || "bank";
+  $("editTxCard").innerHTML = state.accounts.cards.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+  $("editTxCard").value = cardOf(tx.card).id;
   $("editTxId").value = tx.id; $("editTxType").value = tx.type; $("editTxAmount").value = Number(tx.amount).toFixed(2);
   $("editTxDate").value = tx.date || todayISO(); $("editTxNote").value = tx.note || ""; $("editTxWork").checked = Boolean(tx.work);
   renderEditCategoriesForType(tx.type, tx.category);
@@ -2584,7 +2992,8 @@ window.openEditTx = (id) => {
 };
 window.deleteTx = (id) => {
   const tx = state.transactions.find(t => t.id === id); if (!tx) return;
-  askConfirm("Delete entry?", `${tx.note || tx.category} · ${formatRM(Number(tx.amount))}` + (tx.src ? "\nThe linked plan / term / wish will be rolled back." : ""), "Delete", () => {
+  if (breaksFlow(state.transactions.filter(t => t.id !== id)) || tx.claimStatus === "settled") return blockedNotice();
+  askConfirm("Delete entry?", `${isMove(tx) ? moveTitle(tx) : tx.note || tx.category} · ${formatRM(Number(tx.amount))}` + (tx.src ? "\nThe linked plan / term / wish will be rolled back." : ""), "Delete", () => {
     revertSource(tx);
     state.transactions = state.transactions.filter(t => t.id !== id);
     renderAll();
@@ -2597,7 +3006,13 @@ window.handlePayPlanned = (id) => {
   const { updatedPlanned, createdTx } = markPlannedPaid(state.planned[i]);
   state.planned[i] = updatedPlanned; state.transactions.push(createdTx); renderAll(); toast(`Paid · ${formatRM(createdTx.amount)}`, () => undoEntry(createdTx.id)); playSound("paid");
 };
+function fillPay(id, item) {
+  $(id).innerHTML = [["bank", tr("Pay from bank", "银行支付")], ["cash", tr("Pay in cash", "现金支付")], ...state.accounts.cards.map(c => ["card:" + c.id, tr(`Charge to ${c.name}`, `刷 ${c.name}`)])].map(([v, l]) => `<option value="${v}">${escapeHtml(l)}</option>`).join("");
+  $(id).value = cleanPay(item && item.pay, state.accounts);
+}
+const payTag = (pay) => { const c = state.accounts.cards.find(x => "card:" + x.id === pay); return c ? " · " + escapeHtml(c.name) : pay === "cash" ? " · " + acctName("cash") : ""; };
 function openPlannedForm(p) {
+  fillPay("plPay", p);
   $("plId").value = p ? p.id : "";
   $("plTitle").value = p ? p.title : "";
   $("plAmount").value = p ? Number(p.amount).toFixed(2) : "";
@@ -2627,6 +3042,7 @@ function logTerm(id) {
   state.recurring[i] = updatedRule; state.transactions.push(createdTx); renderAll(); toast(`Logged: ${createdTx.note}`, () => undoEntry(createdTx.id)); playSound(createdTx.type === "income" ? "income" : "save");
 }
 function openRecForm(r) {
+  fillPay("recPay", r);
   $("recId").value = r ? r.id : "";
   $("recTitle").value = r ? r.title : "";
   $("recAmount").value = r ? Number(r.amount).toFixed(2) : "";
@@ -2646,23 +3062,23 @@ window.deleteRecurring = (id) => {
 };
 
 let enterTimer;
-const PAGE_TITLES = { dashboard: "", log: "Add entry", ledger: "Ledger", recurring: "Terms" };
+const PAGE_TITLES = { dashboard: "", flow: "Flow", ledger: "Ledger", recurring: "Terms" };
 function switchTab(tab) {
+  if (tab === "log") return openLog();
   setTitle(tab === "dashboard" ? homeTitle() : PAGE_TITLES[tab]);
-  const tabs = ["dashboard", "log", "ledger", "recurring"];
+  const tabs = ["dashboard", "ledger", "flow", "recurring"], navKey = tab === "ledger" ? "dashboard" : tab;
   const buttons = Array.from(document.querySelectorAll(".nav-btn"));
   const prevBtn = buttons.find(b => b.classList.contains("active"));
   const prev = prevBtn ? prevBtn.dataset.tab : tab;
-  const changed = prev !== tab, dir = tabs.indexOf(tab) >= tabs.indexOf(prev) ? 1 : -1;
+  const changed = prev !== navKey, dir = tabs.indexOf(tab) >= tabs.indexOf(prev) ? 1 : -1;
   tabs.forEach(n => $("tab-" + n).classList.toggle("hidden", n !== tab));
-  buttons.forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  $("fabAddBtn").classList.toggle("hidden", tab === "log");
+  buttons.forEach(b => { const on = b.dataset.tab === navKey; b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   $("fabAddBtn").classList.toggle("rule", tab === "recurring");
   { const fl = tab === "recurring" ? "Add Rule" : "Quick Add Entry"; $("fabAddBtn").title = fl; $("fabAddBtn").setAttribute("aria-label", fl); }
-  if (tab === "ledger" && changed) { pieSig = ""; renderLedgerPie(); }
+  if (tab === "ledger") { pieSig = ""; renderLedgerPie(); }
   window.scrollTo(0, 0); placeNavPill(); buzz(6);
   if (!changed) return;                        // re-tapping the current tab only scrolls to top
-  const next = buttons.find(b => b.dataset.tab === tab), pill = $("navPill"), page = $("tab-" + tab);
+  const next = buttons.find(b => b.dataset.tab === navKey), pill = $("navPill"), page = $("tab-" + tab);
   spinReel(next, dir, 4, "on", 620);
   spinReel(prevBtn, dir, 1, "off", 340);
   pill.classList.remove("stretch"); void pill.offsetWidth; pill.classList.add("stretch");
@@ -2752,6 +3168,23 @@ function runSelfTest() {
   const wn = normalizeState({ transactions: [], wishes: [{ name: "PS5", price: 2799, mult: 3, date: "2026-12-03" }, { name: "bad", price: 1, mult: 0, date: "2026-12-03" }] });
   t(wn.data.wishes.length === 1 && wn.skipped === 1 && normalizeState({ transactions: [] }).data.wishes.length === 0, "Wishes survive backup; old backups still work");
   t(Object.keys(THEMES).length === 4 && Object.values(THEMES).every(x => /^#[0-9A-Fa-f]{6}$/.test(x.accent) && x.rgb.split(",").length === 3), "Four themes defined with valid colours");
+  const fw = normalizeState({ initialFund: 1000, accounts: { statementDay: 20, cash: { opening: 100 } }, transactions: [
+    { id: "c", type: "expense", amount: 80, date: "2026-12-05", acct: "cc_curr", claimStatus: "pending" },
+    { id: "s", type: "transfer", from: "claim", to: "boss", claimId: "c", amount: 80, date: "2026-12-06" },
+    { id: "p", type: "repayment", from: "boss", to: "cc_curr", amount: 80, date: "2026-12-07" }] }).data;
+  const fb = balancesOf(fw), fm = computeMonthMetrics(fw, "2026-12");
+  t(fb.bank === 900 && fb.cash === 100 && fb.boss === 0 && fb.cc_curr === 0 && fw.accounts.cards.length === 1 && computeTotalCash(fw) === 1000, "Flow: claim → return → card repayment nets to zero; balances add up to Total Cash");
+  t(fm.expense === 0 && fm.income === 0 && fw.transactions[0].claimStatus === "settled", "Claims and repayments never count as spending or income");
+  t(cardBucket("2026-12-20", 20, "2026-12-20") === "cc_curr" && cardBucket("2026-12-21", 20, "2026-12-21") === "cc_next" && cardBucket("2026-11-25", 20, "2026-12-29") === "cc_curr", "Statement day routing, including back-dated entries");
+  t(normalizeState({ transactions: [] }).data.accounts.cards[0].statementDay === 20, "Old backups get safe account defaults");
+  const mc = balancesOf({ accounts: { cards: [{ id: "a", name: "A", cc_curr: 50 }, { id: "b", name: "B" }] }, transactions: [{ type: "expense", amount: 30, acct: "cc_curr", card: "b" }] });
+  t(mc.cards.a.cc_curr === -50 && mc.cards.b.cc_curr === -30 && mc.cc_curr === -80, "Multiple cards keep separate balances");
+  t(nextDue(10, "2026-12-29") === "2027-01-10" && nextDue(31, "2027-02-01") === "2027-02-28" && nextDue(29, "2026-12-29") === "2026-12-29", "Card due date: year rollover, short month, due today");
+  const ar = normalizeState({ accounts: { cards: [{ id: "a", name: "A", statementDay: 20, rolled: "2026-12" }] }, transactions: [{ type: "expense", amount: 40, date: "2026-12-25", acct: "cc_next", card: "a" }, { type: "expense", amount: 15, date: "2027-01-25", acct: "cc_next", card: "a" }] }).data;
+  const moved = autoRoll(ar, "2027-01-26"), again = autoRoll(ar, "2027-01-27"), ab = balancesOf(ar).cards.a;
+  t(moved.length === 1 && !again.length && ab.cc_curr === -40 && ab.cc_next === -15, "New month rolls only the matured card spend, once");
+  const pa = cleanAccounts({ cards: [{ id: "z", name: "Z", statementDay: 20 }] });
+  t(payFields("card:z", todayISO(), pa).card === "z" && payFields("cash", todayISO(), pa).acct === "cash" && payFields("card:gone", todayISO(), pa).acct === "bank" && cleanPay(undefined, pa) === "bank", "Plans and terms can be paid by cash or a chosen card");
   $("selfTestOutputWrap").classList.remove("hidden");
   $("selfTestOutput").textContent = out.join("\n");
 }
@@ -2877,11 +3310,17 @@ $("txForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const amount = parseFloat($("txAmount").value);
   if (!Number.isFinite(amount) || amount <= 0) { toast("Enter an amount first"); return; }
-  const type = $("txType").value, date = $("txDate").value || todayISO();
-  state.transactions.push({ id: uid("tx"), type, amount, category: $("txCategory").value, date, note: $("txNote").value.trim(), work: type === "expense" && $("txWork").checked });
+  const kind = $("txType").value, type = kind === "income" ? "income" : "expense", date = $("txDate").value || todayISO();
+  const pick = $("txAcct").value, tx = { id: uid("tx"), type, amount, category: $("txCategory").value, date, note: $("txNote").value.trim(), work: type === "expense" && $("txWork").checked,
+    acct: pick === "cc" ? cardBucket(date, cardOf(lastCard).statementDay, todayISO()) : pick };
+  if (pick === "cc") tx.card = cardOf(lastCard).id;
+  if (kind === "claim") tx.claimStatus = "pending";
+  state.transactions.push(tx);
   selectedMonth = ymOf(date, state);
-  e.target.reset(); $("txDate").value = todayISO(); renderCategoriesForType(); renderAll(); switchTab("dashboard"); toast(`Saved · ${formatRM(amount)}`); playSound(type === "income" ? "income" : "save");
+  e.target.reset(); delete $("txWork").dataset.auto; $("txDate").value = todayISO(); renderCategoriesForType(); $("logModal").classList.remove("open"); renderAll(); toast(`Saved · ${formatRM(amount)}`, () => undoEntry(tx.id)); playSound(type === "income" ? "income" : "save"); buzz(12);
 });
+$("txAcct").addEventListener("change", updateLogPreview);
+$("txDate").addEventListener("change", updateLogPreview);
 
 $("editTxType").addEventListener("change", (e) => renderEditCategoriesForType(e.target.value, $("editTxCategory").value));
 $("closeEditTxModal").addEventListener("click", () => $("editTxModal").classList.remove("open"));
@@ -2891,7 +3330,16 @@ $("editTxForm").addEventListener("submit", (e) => {
   if (!Number.isFinite(amount) || amount <= 0) { toast("Enter an amount first"); return; }
   const idx = state.transactions.findIndex(t => t.id === $("editTxId").value); if (idx === -1) return;
   const type = $("editTxType").value, date = $("editTxDate").value || todayISO();
-  state.transactions[idx] = { ...state.transactions[idx], type, amount, category: $("editTxCategory").value, date, note: $("editTxNote").value.trim(), work: type === "expense" && $("editTxWork").checked };
+  const old = state.transactions[idx], pick = $("editTxAcct").value;
+  const next = { ...old, type, amount, category: $("editTxCategory").value, date, note: $("editTxNote").value.trim(), work: type === "expense" && $("editTxWork").checked };
+  const wasCard = String(old.acct).startsWith("cc_");
+  const cid = cardOf($("editTxCard").value).id;
+  next.acct = pick !== "cc" ? pick : (wasCard && old.date === date && old.card === cid) ? old.acct : cardBucket(date, cardOf(cid).statementDay, todayISO());
+  if (pick === "cc" && type !== "income") next.card = cid; else delete next.card;
+  if (type === "income") { delete next.claimStatus; if (next.acct.startsWith("cc_")) next.acct = "bank"; }
+  const list = state.transactions.map((t, k) => (k === idx ? next : t));
+  if (breaksFlow(list)) return blockedNotice();
+  state.transactions = list;
   selectedMonth = ymOf(date, state);
   $("editTxModal").classList.remove("open"); renderAll();
 });
@@ -2909,7 +3357,7 @@ $("recurringForm").addEventListener("submit", (e) => {
   if (!Number.isFinite(amount) || amount <= 0) { toast("Enter an amount first"); return; }
   const totalTerms = Math.max(0, parseInt($("recTotalTerms").value || "0", 10) || 0);
   const doneRaw = Math.max(0, parseInt($("recDoneTerms").value || "0", 10) || 0);
-  const rule = { title, amount, category: $("recCategory").value, totalTerms, doneTerms: totalTerms > 0 ? Math.min(totalTerms, doneRaw) : doneRaw, work: $("recWork").checked };
+  const rule = { title, amount, category: $("recCategory").value, totalTerms, doneTerms: totalTerms > 0 ? Math.min(totalTerms, doneRaw) : doneRaw, work: $("recWork").checked, pay: $("recPay").value };
   const id = $("recId").value, idx = state.recurring.findIndex(r => r.id === id);
   if (id && idx !== -1) state.recurring[idx] = { ...state.recurring[idx], ...rule };
   else state.recurring.push({ id: uid("rec"), ...rule });
@@ -2923,7 +3371,7 @@ $("plannedForm").addEventListener("submit", (e) => {
   const title = $("plTitle").value.trim(), amount = parseFloat($("plAmount").value);
   if (!title) return;
   if (!Number.isFinite(amount) || amount <= 0) { toast("Enter an amount first"); return; }
-  const data = { title, amount, dueDate: $("plDueDate").value || todayISO(), category: $("plCategory").value, work: $("plWork").checked };
+  const data = { title, amount, dueDate: $("plDueDate").value || todayISO(), category: $("plCategory").value, work: $("plWork").checked, pay: $("plPay").value };
   const id = $("plId").value, idx = state.planned.findIndex(p => p.id === id);
   if (id && idx !== -1) state.planned[idx] = { ...state.planned[idx], ...data };
   else state.planned.push({ id: uid("pl"), ...data, paid: false });
@@ -2991,7 +3439,7 @@ $("ledgerPie").addEventListener("click", (e) => {   // tap a legend row to filte
 $("ledgerCat").addEventListener("change", (e) => { ledgerCat = e.target.value; renderLedger(); });
 $("managePresetsBtn").addEventListener("click", () => { presetManage = !presetManage; renderPresets(); });
 $("savePresetBtn").addEventListener("click", () => {
-  const amount = parseFloat($("txAmount").value), type = $("txType").value, note = $("txNote").value.trim(), category = $("txCategory").value;
+  const amount = parseFloat($("txAmount").value), type = $("txType").value === "income" ? "income" : "expense", note = $("txNote").value.trim(), category = $("txCategory").value;
   if (!Number.isFinite(amount) || amount <= 0) { showNotice("Amount needed", "Enter an amount first, then tap Save as preset."); return; }
   const label = (note || category).slice(0, 20);
   const idx = state.presets.findIndex(p => p.label.toLowerCase() === label.toLowerCase() && p.type === type);
