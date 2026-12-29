@@ -2914,6 +2914,12 @@ function renderPredict(b) {
     <div class="pline ptotal"><span>${v.left < 0 ? tr("Short by", "还差") : tr("Left over", "预计剩下")}</span><b class="${v.left < 0 ? "red" : ""}">${formatRM(v.left)}</b></div></div>`;
   $("salaryInput").addEventListener("change", (e) => { try { localStorage.setItem(SALARY_KEY, Math.max(0, parseFloat(e.target.value) || 0)); } catch {} renderPredict(balancesOf(state)); });
 }
+// 账单日完整日期：offset 0 = 本期（本月），1 = 下期（下月）；短月份取月底
+function stmtDate(day, offset) {
+  const [y, m] = todayISO().split("-").map(Number), first = new Date(y, m - 1 + offset, 1);
+  const d = new Date(first.getFullYear(), first.getMonth(), Math.min(day, new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()));
+  return d.toLocaleDateString(tr("en-GB", "zh-CN"), { day: "numeric", month: tr("short", "long"), year: "numeric" });
+}
 function renderFlow() {
   const b = balancesOf(state);
   if (flowPick && !(b[flowPick] > 0)) flowPick = "";
@@ -2931,7 +2937,7 @@ function renderFlow() {
     ${state.accounts.cards.map(c => { const v = b.cards[c.id]; return `<div class="fcardin"><div class="fhead"><button type="button" class="cname" data-act="card" data-id="${c.id}">${escapeHtml(c.name)}</button><small class="label-muted">${tr(`Statement day ${c.statementDay}`, `账单日 ${c.statementDay} 号`)}</small></div>
       ${dueLine(c, -v.cc_curr)}
       ${row(`cc_all|${c.id}`, tr("Outstanding", "欠款总额"), r2(-v.cc_curr - v.cc_next) || 0)}
-      <div class="pair">${row(`cc_curr|${c.id}`, tr("Current", "本期"), r2(-v.cc_curr) || 0)}${row(`cc_next|${c.id}`, tr("Next", "下期"), r2(-v.cc_next) || 0)}</div>
+      <div class="pair">${row(`cc_curr|${c.id}`, tr("Current", "本期") + "<br>" + stmtDate(c.statementDay, 0), r2(-v.cc_curr) || 0)}${row(`cc_next|${c.id}`, tr("Next", "下期") + "<br>" + stmtDate(c.statementDay, 1), r2(-v.cc_next) || 0)}</div>
       ${v.cc_next < 0 ? `<button type="button" class="btn btn-text" data-act="roll" data-id="${c.id}">${tr("Roll next into current", "下期滚入本期")}</button>` : ""}</div>`; }).join("")}</div>`;
   pulseKey = "";
   renderPredict(b);
