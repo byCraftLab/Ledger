@@ -803,15 +803,28 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
 .fico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .frow span small{display:block;font-size:12px;color:var(--text-muted);margin-top:2px}
 .fbtns{display:flex;gap:6px}
-.fsrc .frow+.frow{margin-top:2px}
 .dsplit{display:grid;gap:2px;padding:6px 0;border-top:1px solid var(--line)}
 .dsplit>div{display:flex;align-items:center;gap:12px;min-height:52px}
 .dsplit b,.dsplit-ew b{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dsplit-ew{display:flex;gap:12px;padding:8px 0 8px 50px}
-.ewrow{display:flex;align-items:center;gap:4px}.ewrow .frow{flex:1;min-width:0}
+.ewrow{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:6px;align-items:center}
+.ewrow>.btn{width:100%;padding-left:0;padding-right:0}
+#tab-flow .fsrc{grid-template-columns:minmax(0,1fr)}
+#tab-flow .fsrc .frow{flex-direction:row;align-items:center;gap:12px;min-height:68px;padding:10px 12px;grid-column:auto}
+#tab-flow .fsrc .frow span{flex:1;font-size:15px;color:var(--text);padding-right:0}
+#tab-flow .fsrc .frow .grip{position:static;width:20px;height:36px;margin:0;flex:none}
+#tab-flow .fhead{padding:4px 12px}
+#tab-flow .due{padding:2px 12px 10px}
+#tab-flow .fcardin>.frow{padding:10px 12px}
+#tab-flow .fcardin>.frow .grip.off{display:none}
+#tab-flow .pair .frow{padding:12px}
 .hh{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .hh::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.28);transform:scaleX(0);transform-origin:left;pointer-events:none}
 .hh.on::after{transform:scaleX(1);transition:transform .7s linear}
+#tab-flow .ewrow{gap:0;padding-right:8px;border-radius:18px;background:var(--sec-1)}
+#tab-flow .ewrow .frow{background:transparent}
+#tab-flow .ewrow .frow.sel,#tab-flow .ewrow .frow.over{background:var(--accent-soft)}
+#tab-flow .ewrow>.btn{min-height:40px;border:1px solid var(--border-strong)}
 </style>
 </head>
 <body>
@@ -2965,11 +2978,11 @@ function renderFlow() {
   };
   const total = computeTotalCash(state), due = r2(-b.cc_curr - b.cc_next);
   const head = (title, btns = "") => `<div class="fhead"><h2>${title}</h2><div class="fbtns">${btns}</div></div>`;
-  const hints = { bank: tr("Savings and transfers", "银行户口"), cash: tr("In your wallet", "身上的现金"), petty: tr("Small daily spending", "小额日常开销"), boss: tr("Returned by boss", "老板还的钱") };
+  const hints = { bank: tr("Savings", "银行户口"), cash: tr("On hand", "身上现金"), petty: tr("Daily use", "日常小额"), boss: tr("Returned by boss", "老板还的钱") };
   const wallets = state.accounts.wallets.filter(w => !w.off || b[w.id]);
   $("flowDesk").innerHTML = `<div class="card fnet"><span class="label-muted">${tr("Total after card dues", "扣除卡账后总现金")}</span><b class="${total < 0 ? "red" : ""}">${formatRM(total)}</b><div class="fsub"><span>${tr("Card to pay", "信用卡待还")}</span><strong>${formatRM(due)}</strong></div></div>
     <p class="fguide${flowPick ? " on" : ""}" aria-live="polite">${flowPick ? tr(`Moving from ${acctName(flowPick)}. Tap where it goes`, `从「${acctName(flowPick)}」转出，请点目的地`) : tr("To move money: tap where it comes from, then where it goes", "转钱两步：先点「从哪里」，再点「去哪里」")}</p>
-    <div class="card fcard">${head(tr("My money", "我的钱"), `<button type="button" class="btn btn-ghost btn-sm" data-act="set">${tr("Set cash", "设置现金")}</button>`)}<div class="fsrc">${["bank", "cash", "petty", ...(b.boss > 0 ? ["boss"] : [])].map(k => row(k, acctName(k), b[k], b[k] > 0, hints[k])).join("")}</div></div>
+    <div class="card fcard">${head(tr("My money", "我的钱"), )}<div class="fsrc">${["bank", "cash", "petty", ...(b.boss > 0 ? ["boss"] : [])].map(k => `<div class="ewrow">${row(k, acctName(k), b[k], b[k] > 0, hints[k])}${k === "cash" ? `<button type="button" class="btn btn-ghost btn-sm" data-act="set">${tr("Edit", "改")}</button>` : "<span></span>"}</div>`).join("")}</div></div>
     <div class="card fcard">${head("eWallet", `<button type="button" class="btn btn-ghost btn-sm" data-wallets>${tr("Manage", "管理")}</button>`)}<div class="fsrc ew">${wallets.map(w => `<div class="ewrow">${row(w.id, w.name, b[w.id], b[w.id] > 0)}<button type="button" class="btn btn-ghost btn-sm" data-act="ewset" data-id="${w.id}">${tr("Edit", "改")}</button></div>`).join("")}</div></div>
     <div class="card fcard">${head(tr("Credit cards", "信用卡"), `<button type="button" class="btn btn-tint btn-sm" data-act="card">${tr("+ Card", "+ 卡片")}</button>`)}
     ${state.accounts.cards.map(c => { const v = b.cards[c.id]; return `<div class="fcardin"><div class="fhead"><button type="button" class="cname" data-act="card" data-id="${c.id}">${escapeHtml(c.name)}</button><small class="label-muted">${tr(`Statement day ${c.statementDay}`, `账单日 ${c.statementDay} 号`)}</small></div>
