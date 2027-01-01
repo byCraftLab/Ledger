@@ -839,6 +839,26 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
 #tab-flow .ccard .pair .frow span{padding:0}
 #tab-flow .ccard .frow.sel,#tab-flow .ccard .frow.over{background:var(--accent-soft)}
 #tab-flow .ccard>.btn-text{width:100%;border-top:1px solid var(--line);border-radius:0}
+.loan{margin:0 0 8px;padding:12px;border-radius:18px;background:var(--sec-1)}
+.lhead,.lline{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.lhead{margin-bottom:6px;font-size:16px;overflow-wrap:anywhere}
+.lline{padding:2px 0;font-size:13px;color:var(--text-muted)}
+.lline b{margin-left:auto;color:var(--text);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.lline em{font-style:normal;color:var(--text-muted)}
+.lline em.red{color:var(--red)}
+.loan .btn{width:100%;margin-top:8px}
+.ldone summary{min-height:44px;display:flex;align-items:center;padding:0 12px;cursor:pointer;color:var(--text-muted);font-size:13.5px}
+@media (max-width:380px){
+#tab-flow .fsrc .frow{display:grid;grid-template-columns:auto minmax(0,1fr) 20px;column-gap:10px;row-gap:2px}
+#tab-flow .fsrc.ew .frow{grid-template-columns:minmax(0,1fr) 20px}
+#tab-flow .fsrc .frow .fico{grid-column:1;grid-row:1/3}
+#tab-flow .fsrc .frow span{grid-column:2;grid-row:1}
+#tab-flow .fsrc .frow b{grid-column:2;grid-row:2}
+#tab-flow .fsrc .frow .grip{grid-column:3;grid-row:1/3}
+#tab-flow .fsrc.ew .frow span,#tab-flow .fsrc.ew .frow b{grid-column:1}
+#tab-flow .fsrc.ew .frow .grip{grid-column:2}
+}
+#tab-flow .fcard>.hint{padding:0 12px 8px}
 </style>
 </head>
 <body>
@@ -985,6 +1005,17 @@ background:var(--sheen),rgba(var(--surface-rgb),.6);box-shadow:var(--glass-edge)
 <div class="modal-backdrop" id="moveModal"><div class="sheet">
   <div class="section-title"><span data-zh="资金划转">Move money</span><button type="button" class="btn btn-sm close" data-close="moveModal" aria-label="Close"><svg class="x-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <form id="moveForm" class="form-grid"><p class="hint" id="moveRoute"></p><div><label class="label-muted" data-zh="金额 (RM)">Amount (RM)</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="moveAmount" data-label="Amount (RM)" /></div><button type="submit" class="btn btn-glow" data-zh="确认划转">Confirm move</button></form>
+</div></div>
+<div class="modal-backdrop" id="loanModal"><div class="sheet">
+  <div class="section-title"><span id="loanTitle"></span><button type="button" class="btn btn-sm close" data-close="loanModal" aria-label="Close"><svg class="x-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <form id="loanForm" class="form-grid" novalidate>
+    <div id="loanPersonWrap"><label class="label-muted" for="loanPerson" data-zh="向谁借">Borrowed from</label><input type="text" id="loanPerson" maxlength="20" autocomplete="off" /></div>
+    <div><label class="label-muted" data-zh="金额 (RM)">Amount (RM)</label><input type="text" class="calc" readonly inputmode="none" autocomplete="off" id="loanAmount" data-label="Amount (RM)" /></div>
+    <div><label class="label-muted" for="loanAcct" id="loanAcctLabel"></label><select id="loanAcct"></select></div>
+    <div><label class="label-muted" for="loanDate" id="loanDateLabel"></label><input type="date" id="loanDate" /></div>
+    <div id="loanDueWrap"><label class="label-muted" for="loanDue" data-zh="什么时候还">Return date</label><input type="date" id="loanDue" /></div>
+    <button type="submit" class="btn btn-glow" data-zh="确认">Confirm</button>
+  </form>
 </div></div>
 <div class="modal-backdrop" id="acctModal"><div class="sheet">
   <div class="section-title"><span data-zh="账户余额">Account balances</span><button type="button" class="btn btn-sm close" data-close="acctModal" aria-label="Close"><svg class="x-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -1420,7 +1451,7 @@ function cleanWallets(list) {
   return list.filter(w => w && isEW(w.id) && walletName(w.name)).map(w => ({ id: w.id, name: walletName(w.name), off: Boolean(w.off), opening: Number(w.opening) || 0 }));
 }
 const ACCTS = ["bank", "cash", "petty", "cc_curr", "cc_next"];
-const MOVE_FROM = ["bank", "cash", "petty", "boss", "cc_curr", "claim"], MOVE_TO = ["bank", "cash", "petty", "boss", "cc_curr", "cc_next"];
+const MOVE_FROM = ["bank", "cash", "petty", "boss", "cc_curr", "claim", "loan"], MOVE_TO = ["bank", "cash", "petty", "boss", "cc_curr", "cc_next", "loan"];
 const isMove = (t) => t.type === "transfer" || t.type === "repayment";
 const isSpend = (t) => t.type === "expense" && !t.claimStatus;      // personal consumption only
 const r2 = (n) => Math.round(n * 100) / 100 || 0;
@@ -1432,7 +1463,7 @@ function balancesOf(data) {          // signed assets: card debt is negative; th
   for (const t of data.transactions || []) {
     const v = Number(t.amount) || 0, card = cards[t.card] || cards[a.cards[0].id];
     const add = (k, n) => { if (k.startsWith("cc_")) card[k] += n; else b[k] = (b[k] || 0) + n; };
-    if (isMove(t)) { if (t.from !== "claim") add(t.from, -v); add(t.to, v); }
+    if (isMove(t)) { if (t.from !== "claim" && t.from !== "loan") add(t.from, -v); if (t.to !== "loan") add(t.to, v); }
     else add(t.acct || "bank", t.type === "income" ? v : -v);
   }
   for (const k in b) b[k] = r2(b[k]);
@@ -1496,10 +1527,13 @@ function normalizeState(d) {
   for (const t of d.transactions) {
     const amount = t ? numPos(t.amount) : null;
     if (t && isMove(t)) {
-      if (amount === null || !validDate(t.date) || !(MOVE_FROM.includes(t.from) || isEW(t.from)) || !(MOVE_TO.includes(t.to) || isEW(t.to)) || t.from === t.to || (t.from === "claim" && !t.claimId)) { skipped++; continue; }
+      if (amount === null || !validDate(t.date) || !(MOVE_FROM.includes(t.from) || isEW(t.from)) || !(MOVE_TO.includes(t.to) || isEW(t.to)) || t.from === t.to || (t.from === "claim" && !t.claimId) || (t.from === "loan" && !walletName(t.person)) || (t.to === "loan" && !t.loanId)) { skipped++; continue; }
       const m = { id: txId(t.id, "tx"), type: t.type, amount, from: t.from, to: t.to, category: str(t.category, "Transfer"), date: t.date, note: typeof t.note === "string" ? t.note.slice(0, 200) : "", work: false };
       if (m.from.startsWith("cc_") || m.to.startsWith("cc_")) m.card = cardId(t.card);
       if (t.claimId) m.claimId = cleanId(t.claimId);
+      if (m.from === "loan" || m.to === "loan") m.person = walletName(t.person);
+      if (m.from === "loan" && validDate(t.dueDate)) m.dueDate = t.dueDate;
+      if (m.to === "loan") m.loanId = cleanId(t.loanId);
       transactions.push(m); continue;
     }
     if (!t || (t.type !== "income" && t.type !== "expense") || amount === null || !validDate(t.date)) { skipped++; continue; }
@@ -1510,6 +1544,8 @@ function normalizeState(d) {
     if (o.type === "expense" && (t.claimStatus === "pending" || t.claimStatus === "settled")) o.claimStatus = "pending";
     transactions.push(o);
   }
+  // a repayment without its loan record is dropped
+  for (let k = transactions.length - 1; k >= 0; k--) { const m = transactions[k]; if (m.to === "loan" && !transactions.some(x => x.id === m.loanId && x.from === "loan")) { transactions.splice(k, 1); skipped++; } }
   // claim status is derived from the settlement record, so the two can never disagree
   const settled = new Set();
   for (let k = transactions.length - 1; k >= 0; k--) {
@@ -1780,7 +1816,7 @@ function bindCalcInputs() {
 function computeTotalCash(data) {
   let total = Math.max(0, Number(data.initialFund) || 0);
   const ac = cleanAccounts(data.accounts); for (const c of ac.cards) total -= c.cc_curr + c.cc_next;
-  for (const t of data.transactions || []) { const a = Number(t.amount) || 0; if (isMove(t)) { if (t.from === "claim") total += a; } else total += t.type === "income" ? a : -a; }
+  for (const t of data.transactions || []) { const a = Number(t.amount) || 0; if (isMove(t)) { if (t.from === "claim" || t.from === "loan") total += a; if (t.to === "loan") total -= a; } else total += t.type === "income" ? a : -a; }
   return total;
 }
 function computeMonthMetrics(data, ym) {
@@ -1874,13 +1910,17 @@ function syncGoalReached(g, today) {
   if (!done) delete g.reachedDate;
   return false;
 }
+/* ---------- Loans: money borrowed from people (never income / expense) ---------- */
+const allLoans = (data) => (data.transactions || []).filter(t => t.from === "loan").map(t => { const paid = data.transactions.filter(x => x.to === "loan" && x.loanId === t.id).sort((a, b) => a.date.localeCompare(b.date)); return { ...t, paid, left: r2(t.amount - sumBy(paid, x => x.amount)) }; });
+const openLoans = (data) => allLoans(data).filter(l => l.left > 0.004).sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)));
+const loansDue = (data, ym) => sumBy(openLoans(data).filter(l => !l.dueDate || l.dueDate.slice(0, 7) <= ym), l => l.left);
 // cash on hand minus what is still due by the end of this month (includes overdue plans)
 function computeAvailable(data, ym) {
   const cash = computeFreeCash(data);
   const plans = sumBy(data.planned.filter(p => !p.paid && ymOf(p.dueDate, data) <= ym), p => p.amount);
   const terms = computeRecurringSummary(data, ym).pending;
-  const goals = totalSaved(data);
-  return { cash, plans, terms, goals, available: Math.round((cash - plans - terms) * 100) / 100 };   // goals already left cash, don't deduct twice
+  const goals = totalSaved(data), loans = loansDue(data, ym);
+  return { cash, plans, terms, goals, loans, available: Math.round((cash - plans - terms - loans) * 100) / 100 };   // goals already left cash, don't deduct twice
 }
 
 /* ---------- Backup tracking (stored separately from ledger data) ---------- */
@@ -2643,6 +2683,7 @@ function renderDashboard() {
       <div class="line"><span>Total Cash (goals already excluded)</span><b>${formatRM(av.cash)}</b></div>
       <div class="line"><span>Unpaid plans (to month end)</span><b>− ${formatRM(av.plans)}</b></div>
       <div class="line"><span>Recurring not logged</span><b>− ${formatRM(av.terms)}</b></div>
+      ${av.loans ? `<div class="line"><span>Borrowed money to return</span><b>− ${formatRM(av.loans)}</b></div>` : ""}
       ${av.goals ? `<div class="line"><span class="label-muted">Kept apart in goals</span><b class="label-muted">${formatRM(av.goals)}</b></div>` : ""}</details>`;
   }
 
@@ -2816,7 +2857,10 @@ function renderLedger() {
   $("txSummary").innerHTML = `<div class="sum"><div>${main}<div class="meta">${n} ${n === 1 ? "entry" : "entries"} · In ${formatRM(r.income)} · Out ${formatRM(r.expense)}</div></div><span style="display:flex;gap:8px;flex-shrink:0">${ledgerFilter === "work" && n ? `<button type="button" class="btn btn-tint btn-sm" onclick="exportClaim()">Claim CSV</button>` : ""}${active ? `<button type="button" class="btn btn-ghost btn-sm" onclick="clearLedgerFilters()">Clear</button>` : ""}</span></div>`;
   const days = new Map();
   for (const t of r.items) { if (!days.has(t.date)) days.set(t.date, []); days.get(t.date).push(t); }
-  const txRow = (t) => isMove(t) ? `
+  const loanRow = (t) => { const inn = t.from === "loan";
+    const sub = inn ? `${tr("Into", "存入")} ${acctName(t.to)}${t.dueDate ? ` · ${tr("return by", "约定还")} ${fmtD(t.dueDate)}` : ""}` : `${tr("Paid from", "支付自")} ${acctName(t.from)}`;
+    return `<div class="item"><button type="button" class="item-main" onclick="openEditTx('${t.id}')"><span class="cat-ico${inn ? " in" : ""}">${catIcon("Others")}</span><span class="item-text"><span class="item-title">${moveTitle(t)}</span><span class="item-sub">${escapeHtml(sub)}</span></span><span class="item-amt${inn ? " green" : ""}">${inn ? "+" : "-"}${formatRM(Number(t.amount))}</span></button></div>`; };
+  const txRow = (t) => t.from === "loan" || t.to === "loan" ? loanRow(t) : isMove(t) ? `
       <div class="item"><button type="button" class="item-main" onclick="openEditTx('${t.id}')">
           <span class="cat-ico">${catIcon("Others")}</span>
           <span class="item-text"><span class="item-title">${moveTitle(t)}</span><span class="item-sub">${acctLabel(t.from, t.card)} → ${acctLabel(t.to, t.card)}</span></span>
@@ -2938,15 +2982,16 @@ function renderAll() {
 }
 
 /* ---------- Flow: sorting desk ---------- */
-const acctName = (k) => ({ bank: tr("Bank", "银行"), cash: tr("Cash", "现金"), petty: tr("Petty Cash", "零用金"), boss: tr("Boss cash", "老板返款"), claim: tr("Claim", "垫资"), cc_curr: tr("Card · current", "信用卡本期"), cc_next: tr("Card · next", "信用卡下期"), ...EWALLETS }[k] || k);
+const acctName = (k) => ({ bank: tr("Bank", "银行"), cash: tr("Cash", "现金"), petty: tr("Petty Cash", "零用金"), boss: tr("Boss cash", "老板返款"), claim: tr("Claim", "垫资"), loan: tr("Loan", "借款"), cc_curr: tr("Card · current", "信用卡本期"), cc_next: tr("Card · next", "信用卡下期"), ...EWALLETS }[k] || k);
 const cardOf = (id) => { const l = state.accounts.cards; return l.find(c => c.id === id) || l[0]; };
 const cardName = (id) => cardOf(id).name;
 const acctLabel = (k, card) => (k === "cc_all" ? `${escapeHtml(cardName(card))} ${tr("outstanding", "欠款总额")}` : String(k).startsWith("cc_") ? `${escapeHtml(cardName(card))} ${k === "cc_curr" ? tr("current", "本期") : tr("next", "下期")}` : acctName(k));
-const moveTitle = (t) => t.from === "claim" ? tr("Claim returned", "垫资返还") : t.from === "cc_curr" && t.to === "cc_next" ? tr("Statement rolled", "账单滚入本期") : t.type === "repayment" ? tr("Card repayment", "信用卡还款") : tr("Transfer", "转账");
+const moveTitle = (t) => t.from === "loan" ? tr(`Borrowed from ${t.person}`, `向 ${t.person} 借钱`) : t.to === "loan" ? tr(`Returned to ${t.person}`, `还钱给 ${t.person}`) : t.from === "claim" ? tr("Claim returned", "垫资返还") : t.from === "cc_curr" && t.to === "cc_next" ? tr("Statement rolled", "账单滚入本期") : t.type === "repayment" ? tr("Card repayment", "信用卡还款") : tr("Transfer", "转账");
 function breaksFlow(list) {          // would this change overdraw boss cash or overpay a card?
   const a = balancesOf(state), b = balancesOf({ ...state, transactions: list });
   const bad = (now, was) => now < -0.005 && now < was - 0.005;
-  return bad(b.boss, a.boss) || Object.keys(b.cards).some(id => ["cc_curr", "cc_next"].some(k => bad(-b.cards[id][k], -a.cards[id][k])));
+  const badLoan = list.some(x => x.to === "loan" && sumBy(list.filter(y => y.to === "loan" && y.loanId === x.loanId), y => y.amount) > (Number((list.find(y => y.id === x.loanId) || {}).amount) || 0) + 0.005);
+  return badLoan || bad(b.boss, a.boss) || Object.keys(b.cards).some(id => ["cc_curr", "cc_next"].some(k => bad(-b.cards[id][k], -a.cards[id][k])));
 }
 const blockedNotice = () => showNotice(tr("Can’t change this yet", "暂时无法修改"), tr("Later moves depend on this money. Delete the related repayment, roll or claim-return record first.", "后续划转用到了这笔钱。请先删除相关的还款、滚账或垫资返还记录。"));
 let flowPick = "", pending = null, pulseKey = "";
@@ -2964,14 +3009,15 @@ function predictNext(b, salary) {
     return n + (Number(r.amount) || 0) * Math.min(left, paidNow ? 1 : 2);
   }, 0));
   const planned = r2((state.planned || []).filter(x => !x.paid && (!x.dueDate || x.dueDate <= end)).reduce((n, x) => n + (Number(x.amount) || 0), 0));
-  return { money, salary, card, terms, planned, left: r2(money + salary - card - terms - planned) };
+  const loans = loansDue(state, end.slice(0, 7));
+  return { money, salary, card, terms, planned, loans, left: r2(money + salary - card - terms - planned - loans) };
 }
 function renderPredict(b) {
   let salary = 0; try { salary = Math.max(0, parseFloat(localStorage.getItem(SALARY_KEY)) || 0); } catch {}
   const v = predictNext(b, salary), line = (label, n) => `<div class="pline"><span>${label}</span><b>${n}</b></div>`;
   $("predictCard").innerHTML = `<div class="fhead"><h2>${tr("Next month forecast", "下月预测")}</h2></div>
     <div class="pbody"><label class="pline"><span>${tr("Expected salary (RM)", "预计工资 (RM)")}</span><input id="salaryInput" type="number" inputmode="decimal" min="0" step="0.01" value="${salary || ""}" placeholder="0.00" /></label>
-    ${line(tr("Money now", "现有的钱"), formatRM(v.money))}${line(tr("Card outstanding", "信用卡欠款"), "− " + formatRM(v.card))}${line(tr("Recurring &amp; terms", "定期账单"), "− " + formatRM(v.terms))}${line(tr("Planned outlays", "计划支出"), "− " + formatRM(v.planned))}
+    ${line(tr("Money now", "现有的钱"), formatRM(v.money))}${line(tr("Card outstanding", "信用卡欠款"), "− " + formatRM(v.card))}${line(tr("Recurring &amp; terms", "定期账单"), "− " + formatRM(v.terms))}${line(tr("Planned outlays", "计划支出"), "− " + formatRM(v.planned))}${line(tr("Money to return", "要还别人的钱"), "− " + formatRM(v.loans))}
     <div class="pline ptotal"><span>${v.left < 0 ? tr("Short by", "还差") : tr("Left over", "预计剩下")}</span><b class="${v.left < 0 ? "red" : ""}">${formatRM(Math.abs(v.left))}</b></div></div>`;
   $("salaryInput").addEventListener("change", (e) => { try { localStorage.setItem(SALARY_KEY, Math.max(0, parseFloat(e.target.value) || 0)); } catch {} renderPredict(balancesOf(state)); });
 }
@@ -2994,9 +3040,10 @@ function renderFlow() {
   const head = (title, btns = "") => `<div class="fhead"><h2>${title}</h2><div class="fbtns">${btns}</div></div>`;
   const hints = { bank: tr("Savings", "银行户口"), cash: tr("On hand", "身上现金"), petty: tr("Daily use", "日常小额"), boss: tr("Returned by boss", "老板还的钱") };
   const wallets = state.accounts.wallets.filter(w => !w.off || b[w.id]);
-  $("flowDesk").innerHTML = `<div class="card fnet"><span class="label-muted">${tr("Total after card dues", "扣除卡账后总现金")}</span><b class="${total < 0 ? "red" : ""}">${formatRM(total)}</b><div class="fsub"><span>${tr("Card to pay", "信用卡待还")}</span><strong>${formatRM(due)}</strong></div></div>
+  $("flowDesk").innerHTML = `<div class="card fnet"><span class="label-muted">${tr("Total after card dues", "扣除卡账后总现金")}</span><b class="${total < 0 ? "red" : ""}">${formatRM(total)}</b><div class="fsub"><span>${tr("Card to pay", "信用卡待还")}</span><strong>${formatRM(due)}</strong></div>${openLoans(state).length ? `<div class="fsub"><span>${tr("To return to people", "还欠别人")}</span><strong>${formatRM(sumBy(openLoans(state), l => l.left))}</strong></div>` : ""}</div>
     <p class="fguide${flowPick ? " on" : ""}" aria-live="polite">${flowPick ? tr(`Moving from ${acctName(flowPick)}. Tap where it goes`, `从「${acctName(flowPick)}」转出，请点目的地`) : tr("To move money: tap where it comes from, then where it goes", "转钱两步：先点「从哪里」，再点「去哪里」")}</p>
     <div class="card fcard">${head(tr("My money", "我的钱"), )}<div class="fsrc">${["bank", "cash", "petty", ...(b.boss > 0 ? ["boss"] : [])].map(k => `<div class="ewrow">${row(k, acctName(k), b[k], b[k] > 0, hints[k])}${k === "cash" ? `<button type="button" class="btn btn-ghost btn-sm" data-act="set">${tr("Edit", "改")}</button>` : "<span></span>"}</div>`).join("")}</div></div>
+    <div class="card fcard">${head(tr("Borrowed money", "借别人的钱"), `<button type="button" class="btn btn-tint btn-sm" data-act="borrow">${tr("+ Borrow", "+ 借钱")}</button>`)}${loanList()}</div>
     <div class="card fcard">${head("eWallet", `<button type="button" class="btn btn-ghost btn-sm" data-wallets>${tr("Manage", "管理")}</button>`)}<div class="fsrc ew">${wallets.map(w => `<div class="ewrow">${row(w.id, w.name, b[w.id], b[w.id] > 0)}<button type="button" class="btn btn-ghost btn-sm" data-act="ewset" data-id="${w.id}">${tr("Edit", "改")}</button></div>`).join("")}</div></div>
     <div class="card fcard">${head(tr("Credit cards", "信用卡"), `<button type="button" class="btn btn-tint btn-sm" data-act="card">${tr("+ Card", "+ 卡片")}</button>`)}
     ${state.accounts.cards.map(c => { const v = b.cards[c.id], cur = r2(-v.cc_curr) || 0, nxt = r2(-v.cc_next) || 0;
@@ -3013,6 +3060,53 @@ function renderFlow() {
   $("claimWrap").classList.toggle("hidden", !claims.length);
   $("claimList").innerHTML = claims.map(t => `<div class="item"><div class="item-main"><span class="item-text"><span class="item-title">${escapeHtml(t.note || t.category)}</span><span class="item-sub">${fmtD(t.date)} · ${acctLabel(t.acct || "bank", t.card)}</span></span><span class="item-amt">${formatRM(t.amount)}</span></div><button type="button" class="btn btn-tint btn-sm" data-settle="${t.id}">${tr("Settled", "已返还")}</button></div>`).join("");
 }
+function loanList() {
+  const open = openLoans(state), done = allLoans(state).filter(l => l.left <= 0.004), today = todayISO();
+  const line = (label, value) => `<div class="lline"><span>${label}</span><b>${value}</b></div>`;
+  const card = (l) => { const n = l.dueDate ? dayDiff(l.dueDate, today) : null, isOpen = l.left > 0.004;
+    const when = !isOpen || n === null ? "" : n < 0 ? ` <em class="red">${tr(`${-n} days overdue`, `逾期 ${-n} 天`)}</em>` : ` <em>${n === 0 ? tr("today", "今天") : tr(`${n} days left`, `还有 ${n} 天`)}</em>`;
+    return `<div class="loan"><div class="lhead"><strong>${escapeHtml(l.person)}</strong><strong>${isOpen ? formatRM(l.left) : tr("Returned", "已还清")}</strong></div>
+      ${line(tr("Borrowed on", "借钱日期"), `${fmtD(l.date)} · ${formatRM(l.amount)}`)}
+      ${l.dueDate ? line(tr("Return by", "约定还款"), fmtD(l.dueDate) + when) : ""}
+      ${l.paid.map(x => line(tr("Returned on", "还钱日期"), `${fmtD(x.date)} · ${formatRM(x.amount)}`)).join("")}
+      ${isOpen ? `<button type="button" class="btn btn-tint btn-sm" data-act="repay" data-id="${l.id}">${tr("Return money", "还钱")}</button>` : ""}</div>`; };
+  return (open.length ? open.map(card).join("") : `<p class="hint">${tr("You don't owe anyone", "目前没有欠别人钱")}</p>`)
+    + (done.length ? `<details class="ldone"><summary>${tr("Returned", "已还清")} (${done.length})</summary>${done.map(card).join("")}</details>` : "");
+}
+let loanRepayId = "";
+function openLoanForm(id) {
+  const loan = id ? openLoans(state).find(l => l.id === id) : null; if (id && !loan) return;
+  loanRepayId = id || "";
+  const today = todayISO(), [y, m, d] = today.split("-").map(Number);
+  const nextMonth = `${m === 12 ? y + 1 : y}-${pad(m % 12 + 1)}-${pad(Math.min(d, new Date(y, m + 1, 0).getDate()))}`;
+  const b = balancesOf(state);
+  $("loanTitle").textContent = loan ? tr(`Return to ${loan.person}`, `还钱给 ${loan.person}`) : tr("Borrow money", "借钱");
+  $("loanPersonWrap").classList.toggle("hidden", !!loan); $("loanDueWrap").classList.toggle("hidden", !!loan);
+  $("loanAcctLabel").textContent = loan ? tr("Pay from", "从哪里还") : tr("Money goes into", "钱进哪里");
+  $("loanAcct").innerHTML = ["bank", "cash", "petty", ...EW].map(k => `<option value="${k}">${escapeHtml(acctName(k))}${loan ? ` (${formatRM(b[k] || 0)})` : ""}</option>`).join("");
+  $("loanPerson").value = ""; $("loanAmount").value = loan ? loan.left.toFixed(2) : "";
+  $("loanDue").value = nextMonth; $("loanDate").value = today; $("loanDate").max = today; $("loanDate").min = loan ? loan.date : "";
+  $("loanDateLabel").textContent = loan ? tr("Date returned", "还钱日期") : tr("Date borrowed", "借钱日期");
+  $("loanModal").classList.add("open");
+}
+$("loanForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = r2(parseFloat($("loanAmount").value)), acct = $("loanAcct").value, date = $("loanDate").value;
+  if (!validDate(date) || date > todayISO()) return toast(tr("Pick a date up to today", "日期不能晚于今天"));
+  if (!(v > 0)) return toast(tr("Enter an amount", "请输入金额"));
+  if (loanRepayId) {
+    const loan = openLoans(state).find(l => l.id === loanRepayId); if (!loan) return;
+    if (v > loan.left + 0.005) return toast(tr("More than you owe", "超过欠款金额"));
+    if (date < loan.date) return toast(tr("Date is before you borrowed", "还钱日期早于借钱日期"));
+    if (v > (balancesOf(state)[acct] || 0) + 0.005) return toast(tr("Not enough money in this account", "这个账户的钱不够"));
+    $("loanModal").classList.remove("open"); addMove(acct, "loan", v, { loanId: loan.id, person: loan.person, note: loan.person, date });
+  } else {
+    const person = walletName($("loanPerson").value), due = $("loanDue").value;
+    if (!person) return toast(tr("Enter who you borrowed from", "请输入向谁借的"));
+    if (!validDate(due) || due < date) return toast(tr("Return date is before the borrow date", "约定还款日早于借钱日期"));
+    $("loanModal").classList.remove("open"); addMove("loan", acct, v, { person, dueDate: due, note: person, date });
+  }
+});
 function dueLine(c, owed) {
   if (!c.dueDay) return `<button type="button" class="due" data-act="card" data-id="${c.id}">${tr("Add due date", "设置还款日")}</button>`;
   const date = nextDue(c.dueDay, todayISO()), n = dayDiff(date, todayISO()), paid = !(owed > 0.005);
@@ -3091,7 +3185,7 @@ $("moveForm").addEventListener("submit", (e) => {
   desk.addEventListener("click", (e) => {
     if (dragged) { dragged = false; return; }
     const act = e.target.closest("[data-act]");
-    if (act) { const { act: what, id } = act.dataset; return what === "roll" ? rollStatement(id) : what === "card" ? openCard(id) : what === "ewset" ? openAccounts(id) : openAccounts(); }
+    if (act) { const { act: what, id } = act.dataset; return what === "borrow" ? openLoanForm() : what === "repay" ? openLoanForm(id) : what === "roll" ? rollStatement(id) : what === "card" ? openCard(id) : what === "ewset" ? openAccounts(id) : openAccounts(); }
     const row = e.target.closest(".frow"); if (!row) return;
     const k = row.dataset.k, b = balancesOf(state);
     if (flowPick && validTarget(flowPick, k, b)) return askMove(flowPick, k);
